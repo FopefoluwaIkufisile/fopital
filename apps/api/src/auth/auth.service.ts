@@ -50,6 +50,54 @@ export class AuthService {
 
     const accessToken = this.jwt.sign(payload);
 
+    const refreshToken = this.jwt.sign(payload, {
+      secret: process.env.JWT_REFRESH_SECRET,
+      expiresIn: '7d',
+    });
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const token = await this.prisma.refreshTokens.create({
+      data: {
+        userId: userExists.id,
+        token: refreshToken,
+        expiresAt: expiresAt,
+      },
+    });
+
+    return { accessToken, refreshToken };
+  }
+
+  async refresh(token: string) {
+    try {
+      this.jwt.verify(token, {
+        secret: process.env.JWT_REFRESH_SECRET,
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid Token');
+    }
+
+    const tokenExists = await this.prisma.refreshTokens.findUnique({
+      where: { token },
+      include: { user: true },
+    });
+
+    if (!tokenExists) {
+      throw new UnauthorizedException('Token Does not Exist');
+    }
+
+    if (tokenExists.revoked) {
+      throw new UnauthorizedException('Token Does not Exist');
+    }
+
+    if (tokenExists.expiresAt < new Date()) {
+      throw new UnauthorizedException('Token Does not Exist');
+    }
+
+    const payload = { sub: tokenExists.user.id, email: tokenExists.user.email };
+    const accessToken = this.jwt.sign(payload);
     return { accessToken };
   }
 }
