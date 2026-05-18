@@ -100,4 +100,21 @@ export class AuthService {
     const accessToken = this.jwt.sign(payload);
     return { accessToken };
   }
+
+  async logout(token: string) {
+    const tokenExists = await this.prisma.refreshTokens.findUnique({
+      where: { token },
+    });
+
+    if (!tokenExists) {
+      throw new UnauthorizedException('Not available');
+    }
+
+    await this.prisma.refreshTokens.update({
+      where: { token },
+      data: { revoked: true },
+    });
+
+    return { message: 'Logout Successful' };
+  }
 }
