@@ -24,6 +24,7 @@ model User {
   createdAt DateTime @default(now())
   accounts Account[]
   budgets Budget[]
+  savingsGoals SavingsGoal[]
 }
 
 model Account {
@@ -35,6 +36,7 @@ model Account {
   createdAt DateTime @default(now())
   @@unique([userId, accountName])
   transactions Transaction[]
+  savingsgoals SavingsGoal[]
 }
 
 model Transaction {
@@ -57,4 +59,16 @@ model Budget {
   createdAt DateTime @default(now())
   category String
   amount Decimal
+}
+
+model SavingsGoal {
+  id String @id @default(cuid())
+  createdAt DateTime @default(now())
+  account Account? @relation(fields: [accountId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  userId String
+  accountId String?
+  currentAmount Decimal
+  targetAmount Decimal
+  deadline DateTime
 }
