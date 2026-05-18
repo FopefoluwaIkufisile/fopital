@@ -23,6 +23,7 @@ model User {
   hashedPassword String
   createdAt DateTime @default(now())
   accounts Account[]
+  budgets Budget[]
 }
 
 model Account {
@@ -45,4 +46,15 @@ model Transaction {
   transactionType TransactionType
   category String?
   createdAt DateTime @default(now())
+}
+
+model Budget {
+  id String @id @default(cuid())
+  user User @relation(fields: [userId], references: [id])
+  userId String
+  startAt DateTime
+  endAt DateTime 
+  createdAt DateTime @default(now())
+  category String
+  amount Decimal
 }
