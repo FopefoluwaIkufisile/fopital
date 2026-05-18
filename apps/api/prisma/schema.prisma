@@ -25,6 +25,7 @@ model User {
   accounts Account[]
   budgets Budget[]
   savingsGoals SavingsGoal[]
+  refreshToken RefreshTokens[]
 }
 
 model Account {
@@ -71,4 +72,14 @@ model SavingsGoal {
   currentAmount Decimal
   targetAmount Decimal
   deadline DateTime
+}
+
+model RefreshTokens {
+  id String @id @default(cuid())
+  token String @unique()
+  user User @relation(fields: [userId], references: [id])
+  userId String
+  expiresAt DateTime
+  revoked Boolean
+  createdAt DateTime @default(now())
 }
