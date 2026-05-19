@@ -13,6 +13,10 @@ import { RefreshDto } from './dto/refresh.dto';
 import { LogoutDto } from './dto/logout.dto';
 import { JwtAuthGuard } from './guards/jwt.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
+
+interface RequestWithUser extends Request {
+  user: { userId: string; email: string };
+}
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -40,7 +44,7 @@ export class AuthController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  getMe(@Request() req: { user: string }) {
+  getMe(@Request() req: { user: RequestWithUser }) {
     return req.user;
   }
 }
