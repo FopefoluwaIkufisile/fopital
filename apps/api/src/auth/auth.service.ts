@@ -6,6 +6,10 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
+import { RefreshDto } from './dto/refresh.dto';
+import { LogoutDto } from './dto/logout.dto';
 
 @Injectable()
 export class AuthService {
@@ -14,31 +18,35 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  async register(email: string, password: string) {
-    const exists = await this.prisma.user.findUnique({ where: { email } });
+  async register(dto: RegisterDto) {
+    const exists = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
 
     if (exists) {
       throw new ConflictException('User already exists');
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
 
     const user = await this.prisma.user.create({
-      data: { email, hashedPassword },
+      data: { email: dto.email, hashedPassword },
     });
 
     return { message: 'User Created', id: user.id };
   }
 
-  async login(email: string, password: string) {
-    const userExists = await this.prisma.user.findUnique({ where: { email } });
+  async login(dto: LoginDto) {
+    const userExists = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
 
     if (!userExists) {
       throw new UnauthorizedException('Invalid Credentials');
     }
 
     const passwordMatch = await bcrypt.compare(
-      password,
+      dto.password,
       userExists.hashedPassword,
     );
 
@@ -70,9 +78,9 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async refresh(token: string) {
+  async refresh(dto: RefreshDto) {
     try {
-      this.jwt.verify(token, {
+      this.jwt.verify(dto.token, {
         secret: process.env.JWT_REFRESH_SECRET,
       });
     } catch {
@@ -80,7 +88,7 @@ export class AuthService {
     }
 
     const tokenExists = await this.prisma.refreshTokens.findUnique({
-      where: { token },
+      where: { token: dto.token },
       include: { user: true },
     });
 
@@ -101,9 +109,9 @@ export class AuthService {
     return { accessToken };
   }
 
-  async logout(token: string) {
+  async logout(dto: LogoutDto) {
     const tokenExists = await this.prisma.refreshTokens.findUnique({
-      where: { token },
+      where: { token: dto.token },
     });
 
     if (!tokenExists) {
@@ -111,7 +119,7 @@ export class AuthService {
     }
 
     await this.prisma.refreshTokens.update({
-      where: { token },
+      where: { token: dto.token },
       data: { revoked: true },
     });
 

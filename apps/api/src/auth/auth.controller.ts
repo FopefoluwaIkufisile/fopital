@@ -23,22 +23,22 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() body: RegisterDto) {
-    return this.authService.register(body.email, body.password);
+    return this.authService.register(body);
   }
 
   @Post('login')
   async login(@Body() body: LoginDto) {
-    return this.authService.login(body.email, body.password);
+    return this.authService.login(body);
   }
 
   @Post('refresh')
   async refresh(@Body() body: RefreshDto) {
-    return this.authService.refresh(body.token);
+    return this.authService.refresh(body);
   }
 
   @Post('logout')
   async logout(@Body() body: LogoutDto) {
-    return this.authService.logout(body.token);
+    return this.authService.logout(body);
   }
 
   @ApiBearerAuth()

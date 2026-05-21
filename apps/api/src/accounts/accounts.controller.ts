@@ -11,13 +11,14 @@ import {
 } from '@nestjs/common';
 import { CreateAccountDto } from './dto/createaccount.dto';
 import { AccountsService } from './accounts.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { UpdateAccountDto } from './dto/updateaccount.dto';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
 }
+
 @Controller('accounts')
 export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
@@ -29,11 +30,7 @@ export class AccountsController {
     @Body() body: CreateAccountDto,
     @Request() req: RequestWithUser,
   ) {
-    return this.accountsService.createAccount(
-      req.user.userId,
-      body.accountName,
-      body.balance,
-    );
+    return this.accountsService.createAccount(req.user.userId, body);
   }
 
   @ApiBearerAuth()
@@ -58,12 +55,7 @@ export class AccountsController {
     @Param('id') id: string,
     @Body() body: UpdateAccountDto,
   ) {
-    return this.accountsService.updateAccount(
-      req.user.userId,
-      id,
-      body.accountName,
-      body.balance,
-    );
+    return this.accountsService.updateAccount(req.user.userId, id, body);
   }
 
   @ApiBearerAuth()

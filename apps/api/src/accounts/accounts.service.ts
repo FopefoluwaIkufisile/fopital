@@ -7,14 +7,16 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { PrismaClientKnownRequestError } from '../generated/prisma/internal/prismaNamespace';
+import { CreateAccountDto } from './dto/createaccount.dto';
+import { UpdateAccountDto } from './dto/updateaccount.dto';
 
 @Injectable()
 export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createAccount(userId: string, accountName: string, balance?: number) {
+  async createAccount(userId: string, dto: CreateAccountDto) {
     const exists = await this.prisma.account.findUnique({
-      where: { userId_accountName: { userId, accountName } },
+      where: { userId_accountName: { userId, accountName: dto.accountName } },
     });
 
     if (exists) {
@@ -22,7 +24,7 @@ export class AccountsService {
     }
 
     const account = await this.prisma.account.create({
-      data: { userId, accountName, balance },
+      data: { userId, accountName: dto.accountName, balance: dto.balance },
     });
 
     return {
@@ -49,12 +51,7 @@ export class AccountsService {
     return { account: belongsToUser };
   }
 
-  async updateAccount(
-    userId: string,
-    id: string,
-    accountName?: string,
-    balance?: number,
-  ) {
+  async updateAccount(userId: string, id: string, dto: UpdateAccountDto) {
     const accountExists = await this.prisma.account.findFirst({
       where: { userId, id },
     });
@@ -66,8 +63,8 @@ export class AccountsService {
     const updated = await this.prisma.account.update({
       where: { id },
       data: {
-        ...(accountName && { accountName }),
-        ...(balance && { balance }),
+        ...(dto.accountName && { accountName: dto.accountName }),
+        ...(dto.balance && { balance: dto.accountName }),
       },
     });
 
