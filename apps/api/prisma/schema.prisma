@@ -73,6 +73,7 @@ model SavingsGoal {
   currentAmount Decimal
   targetAmount Decimal
   deadline DateTime
+  savingGoalName String
 }
 
 model RefreshTokens {

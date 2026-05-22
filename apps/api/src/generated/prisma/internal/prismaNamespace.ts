@@ -946,7 +946,8 @@ export const SavingsGoalScalarFieldEnum = {
   accountId: 'accountId',
   currentAmount: 'currentAmount',
   targetAmount: 'targetAmount',
-  deadline: 'deadline'
+  deadline: 'deadline',
+  savingGoalName: 'savingGoalName'
 } as const
 
 export type SavingsGoalScalarFieldEnum = (typeof SavingsGoalScalarFieldEnum)[keyof typeof SavingsGoalScalarFieldEnum]

@@ -6,9 +6,10 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AccountsModule } from './accounts/accounts.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { BudgetsModule } from './budgets/budgets.module';
+import { SavingsGoalsModule } from './savings-goals/savings-goals.module';
 
 @Module({
-  imports: [AuthModule, PrismaModule, AccountsModule, TransactionsModule, BudgetsModule],
+  imports: [AuthModule, PrismaModule, AccountsModule, TransactionsModule, BudgetsModule, SavingsGoalsModule],
   controllers: [AppController],
   providers: [AppService],
 })

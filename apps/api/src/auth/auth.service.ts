@@ -54,6 +54,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid Credentials');
     }
 
+    await this.prisma.refreshTokens.deleteMany({
+      where: { userId: userExists.id },
+    });
+
     const payload = { sub: userExists.id, email: userExists.email };
 
     const accessToken = this.jwt.sign(payload);

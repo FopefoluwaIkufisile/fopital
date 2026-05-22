@@ -74,7 +74,7 @@ export class BudgetsService {
       throw new ForbiddenException('Budget does not exists or Invalid request');
     }
 
-    await this.prisma.budget.update({
+    const newBudget = await this.prisma.budget.update({
       where: { id },
       data: {
         ...(dto.category && { category: dto.category }),
@@ -84,7 +84,7 @@ export class BudgetsService {
       },
     });
 
-    return { message: 'Updated Budget Successfully', budget };
+    return { message: 'Updated Budget Successfully', budget: newBudget };
   }
 
   async deleteSpecificBudget(userId: string, id: string) {
