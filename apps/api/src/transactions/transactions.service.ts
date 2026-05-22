@@ -30,4 +30,31 @@ export class TransactionsService {
       transaction: transaction.description,
     };
   }
+
+  async getAllTransactions(userId: string) {
+    const transactions = await this.prisma.transaction.findMany({
+      where: { account: { userId: userId } },
+    });
+
+    return { transactions };
+  }
+  async getTransactionsByAccount(userId: string, accountId: string) {
+    const transactions = await this.prisma.transaction.findMany({
+      where: { account: { userId: userId }, accountId },
+    });
+
+    return { transactions };
+  }
+
+  async getTransaction(userId: string, id: string) {
+    const transaction = await this.prisma.transaction.findFirst({
+      where: { account: { userId }, id },
+    });
+
+    if (!transaction) {
+      throw new UnauthorizedException('Not Authorized');
+    }
+
+    return { transaction };
+  }
 }

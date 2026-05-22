@@ -64,7 +64,7 @@ export class AccountsService {
       where: { id },
       data: {
         ...(dto.accountName && { accountName: dto.accountName }),
-        ...(dto.balance && { balance: dto.accountName }),
+        ...(dto.balance && { balance: dto.balance }),
       },
     });
 
