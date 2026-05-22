@@ -14,7 +14,7 @@ export class TransactionsController {
   constructor(private readonly transactionsservice: TransactionsService) {}
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Post('/account/:accountId/transaction')
+  @Post('/accounts/:accountId/transactions')
   async createTransaction(
     @Request() req: RequestWithUser,
     @Body() body: CreateTransactionDto,
