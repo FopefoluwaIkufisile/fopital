@@ -89,4 +89,24 @@ export class AnalyticsController {
       parseInt(year),
     );
   }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/monthlySpending')
+  async getAllMonthlySpending(@Request() req: RequestWithUser) {
+    return this.analyticsService.getMonthlySpendingOverTime(req.user.userId);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('account/:id/monthlySpending')
+  async getAccountMonthlySpending(
+    @Request() req: RequestWithUser,
+    @Param('id') accountId: string,
+  ) {
+    return this.analyticsService.getAccountMonthlySpendingOverTime(
+      req.user.userId,
+      accountId,
+    );
+  }
 }

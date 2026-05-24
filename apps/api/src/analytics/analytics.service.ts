@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Decimal } from '@prisma/client/runtime/client';
 
 @Injectable()
 export class AnalyticsService {
@@ -136,5 +137,73 @@ export class AnalyticsService {
     });
 
     return { categories };
+  }
+
+  async getMonthlySpendingOverTime(userId: string) {
+    const results: {
+      month: number;
+      year: number;
+      expenses: number | string | Decimal;
+    }[] = [];
+
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date();
+      date.setMonth(date.getMonth() - i);
+      const month = date.getMonth() + 1;
+      const year = date.getFullYear();
+
+      const startDate = new Date(year, month - 1, 1);
+      const endDate = new Date(year, month, 0, 23, 59, 59);
+
+      const expenses = await this.prisma.transaction.aggregate({
+        where: {
+          account: { userId },
+          transactionType: 'EXPENSE',
+          createdAt: { gte: startDate, lte: endDate },
+        },
+        _sum: { amount: true },
+      });
+
+      results.push({ month, year, expenses: expenses._sum.amount ?? 0 });
+    }
+
+    return results;
+  }
+  async getAccountMonthlySpendingOverTime(userId: string, accountId: string) {
+    const hasAccess = await this.prisma.account.findFirst({
+      where: { userId, id: accountId },
+    });
+
+    if (!hasAccess) {
+      throw new UnauthorizedException('Not allowed!');
+    }
+    const results: {
+      month: number;
+      year: number;
+      expenses: number | string | Decimal;
+    }[] = [];
+
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date();
+      date.setMonth(date.getMonth() - i);
+      const month = date.getMonth() + 1;
+      const year = date.getFullYear();
+
+      const startDate = new Date(year, month - 1, 1);
+      const endDate = new Date(year, month, 0, 23, 59, 59);
+
+      const expenses = await this.prisma.transaction.aggregate({
+        where: {
+          accountId,
+          transactionType: 'EXPENSE',
+          createdAt: { gte: startDate, lte: endDate },
+        },
+        _sum: { amount: true },
+      });
+
+      results.push({ month, year, expenses: expenses._sum.amount ?? 0 });
+    }
+
+    return results;
   }
 }
