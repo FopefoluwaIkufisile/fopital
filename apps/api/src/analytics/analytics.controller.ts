@@ -1,0 +1,60 @@
+import {
+  Controller,
+  Get,
+  UseGuards,
+  Request,
+  Query,
+  Param,
+} from '@nestjs/common';
+import { AnalyticsService } from './analytics.service';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+
+interface RequestWithUser extends Request {
+  user: { userId: string; email: string };
+}
+
+@Controller('analytics')
+export class AnalyticsController {
+  constructor(private readonly analyticsService: AnalyticsService) {}
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/netWorth')
+  async getNetWorth(@Request() req: RequestWithUser) {
+    return this.analyticsService.getNetWorth(req.user.userId);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/incomeAndExpense')
+  async getAllIncomeAndExpense(
+    @Request() req: RequestWithUser,
+    @Query('month') month: string,
+    @Query('year') year: string,
+  ) {
+    return this.analyticsService.getAllIncomeandExpense(
+      req.user.userId,
+      parseInt(month),
+      parseInt(year),
+    );
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/account/:id/incomeAndExpense')
+  async getAccountIncomeAndExpense(
+    @Request() req: RequestWithUser,
+    @Param('id') id: string,
+    @Query('month')
+    month: string,
+    @Query('year') year: string,
+  ) {
+    return this.analyticsService.getAccountIncomeandExpense(
+      req.user.userId,
+      id,
+      parseInt(month),
+      parseInt(year),
+    );
+  }
+}
