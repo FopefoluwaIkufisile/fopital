@@ -57,4 +57,36 @@ export class AnalyticsController {
       parseInt(year),
     );
   }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/spendingByCategory')
+  async getSpendingByCategory(
+    @Request() req: RequestWithUser,
+    @Query('month') month: string,
+    @Query('year') year: string,
+  ) {
+    return this.analyticsService.getAllSpendingByCategory(
+      req.user.userId,
+      parseInt(month),
+      parseInt(year),
+    );
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('account/:id/spendingByCategory')
+  async getAccountSpendingByCategory(
+    @Request() req: RequestWithUser,
+    @Param('id') accountId: string,
+    @Query('month') month: string,
+    @Query('year') year: string,
+  ) {
+    return this.analyticsService.getAccountSpendingByCategory(
+      req.user.userId,
+      accountId,
+      parseInt(month),
+      parseInt(year),
+    );
+  }
 }
