@@ -206,4 +206,33 @@ export class AnalyticsService {
 
     return results;
   }
+
+  async getBudgetProgress(userId: string) {
+    const budgets = await this.prisma.budget.findMany({
+      where: { userId },
+    });
+
+    const results = await Promise.all(
+      budgets.map(async (budget) => {
+        const spent = await this.prisma.transaction.aggregate({
+          where: {
+            account: { userId },
+            category: budget.category,
+            transactionType: 'EXPENSE',
+            createdAt: { gte: budget.startAt, lte: budget.endAt },
+          },
+          _sum: { amount: true },
+        });
+
+        return {
+          category: budget.category,
+          limit: budget.amount,
+          spent: spent._sum.amount ?? 0,
+          remaining: Number(budget.amount) - Number(spent._sum.amount ?? 0),
+        };
+      }),
+    );
+
+    return { results };
+  }
 }

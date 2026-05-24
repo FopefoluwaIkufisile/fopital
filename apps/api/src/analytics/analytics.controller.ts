@@ -109,4 +109,11 @@ export class AnalyticsController {
       accountId,
     );
   }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/budgetProgress')
+  async getBudgetProgress(@Request() req: RequestWithUser) {
+    return this.analyticsService.getBudgetProgress(req.user.userId);
+  }
 }
