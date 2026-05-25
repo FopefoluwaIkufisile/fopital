@@ -43,6 +43,13 @@ export class AuthController {
       sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
+
+    res.cookie('session', 'true', {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
     return { accessToken };
   }
 
@@ -69,6 +76,7 @@ export class AuthController {
     await this.authService.logout(refreshToken);
 
     res.clearCookie('refresh_token');
+    res.clearCookie('session');
 
     return { message: 'Logged out Successfully' };
   }
