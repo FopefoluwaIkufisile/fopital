@@ -9,7 +9,9 @@ import { BudgetsModule } from './budgets/budgets.module';
 import { SavingsGoalsModule } from './savings-goals/savings-goals.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import * as Joi from 'joi';
 
 @Module({
   imports: [
@@ -20,6 +22,16 @@ import { APP_GUARD } from '@nestjs/core';
     BudgetsModule,
     SavingsGoalsModule,
     AnalyticsModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: Joi.object({
+        DATABASE_URL: Joi.string().required(),
+        JWT_ACCESS_SECRET: Joi.string().required(),
+        JWT_REFRESH_SECRET: Joi.string().required(),
+        FRONTEND_URL: Joi.string().required(),
+        PORT: Joi.number().default(3001),
+      }),
+    }),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
   ],
   controllers: [AppController],

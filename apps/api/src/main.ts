@@ -8,6 +8,7 @@ import 'dotenv/config';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.enableCors({ origin: process.env.FRONTEND_URL, credentials: true });
   app.use(helmet({ contentSecurityPolicy: false }));
 
   const config = new DocumentBuilder()
