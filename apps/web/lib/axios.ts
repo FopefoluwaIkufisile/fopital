@@ -1,7 +1,48 @@
 import axios from "axios";
 
-const api = axios.create({ baseURL: "http://localhost:3001" });
+let accessToken: string | null = null;
 
+export function setAxiosToken(token: string | null) {
+  accessToken = token;
+}
+
+const api = axios.create({
+  baseURL: "http://localhost:3001",
+  withCredentials: true,
+});
+
+// Add access token
 api.interceptors.request.use((config) => {
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
   return config;
 });
+
+//refresh
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        const { data } = await api.post<{ accessToken: string }>(
+          "/auth/refresh",
+        );
+        setAxiosToken(data.accessToken);
+        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+        return api(originalRequest);
+      } catch {
+        setAxiosToken(null);
+        window.location.href = "/login";
+      }
+    }
+
+    return Promise.reject(error);
+  },
+);
+
+export default api;
