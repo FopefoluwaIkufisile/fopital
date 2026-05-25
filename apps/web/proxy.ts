@@ -12,7 +12,7 @@ const protectedRoutes = [
 
 const authRoutes = ["/login", "/register"];
 
-export const middleware = (request: NextRequest) => {
+export const proxy = (request: NextRequest) => {
   const session = request.cookies.get("session")?.value;
 
   const { pathname } = request.nextUrl;
@@ -31,8 +31,4 @@ export const middleware = (request: NextRequest) => {
   }
 
   return NextResponse.next();
-};
-
-export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };
