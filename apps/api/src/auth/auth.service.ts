@@ -8,8 +8,6 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { RefreshDto } from './dto/refresh.dto';
-import { LogoutDto } from './dto/logout.dto';
 
 @Injectable()
 export class AuthService {
@@ -82,9 +80,9 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  async refresh(dto: RefreshDto) {
+  async refresh(token: string) {
     try {
-      this.jwt.verify(dto.token, {
+      this.jwt.verify(token, {
         secret: process.env.JWT_REFRESH_SECRET,
       });
     } catch {
@@ -92,7 +90,7 @@ export class AuthService {
     }
 
     const tokenExists = await this.prisma.refreshTokens.findUnique({
-      where: { token: dto.token },
+      where: { token },
       include: { user: true },
     });
 
@@ -113,9 +111,9 @@ export class AuthService {
     return { accessToken };
   }
 
-  async logout(dto: LogoutDto) {
+  async logout(token: string) {
     const tokenExists = await this.prisma.refreshTokens.findUnique({
-      where: { token: dto.token },
+      where: { token },
     });
 
     if (!tokenExists) {
@@ -123,7 +121,7 @@ export class AuthService {
     }
 
     await this.prisma.refreshTokens.update({
-      where: { token: dto.token },
+      where: { token },
       data: { revoked: true },
     });
 

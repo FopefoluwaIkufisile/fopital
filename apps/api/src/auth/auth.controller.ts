@@ -5,15 +5,17 @@ import {
   UseGuards,
   Get,
   Request,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { RefreshDto } from './dto/refresh.dto';
-import { LogoutDto } from './dto/logout.dto';
 import { JwtAuthGuard } from './guards/jwt.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { Res } from '@nestjs/common';
+import { Req } from '@nestjs/common';
+import express from 'express';
 
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
@@ -29,18 +31,46 @@ export class AuthController {
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('login')
-  async login(@Body() body: LoginDto) {
-    return this.authService.login(body);
+  async login(
+    @Body() body: LoginDto,
+    @Res({ passthrough: true }) res: express.Response,
+  ) {
+    const { accessToken, refreshToken } = await this.authService.login(body);
+
+    res.cookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+    return { accessToken };
   }
 
   @Post('refresh')
-  async refresh(@Body() body: RefreshDto) {
-    return this.authService.refresh(body);
+  async refresh(@Req() req: express.Request) {
+    const refreshToken = req.cookies['refresh_token'] as string;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException('No refresh token provided');
+    }
+    return this.authService.refresh(refreshToken);
   }
 
   @Post('logout')
-  async logout(@Body() body: LogoutDto) {
-    return this.authService.logout(body);
+  async logout(
+    @Req() req: express.Request,
+    @Res({ passthrough: true }) res: express.Response,
+  ) {
+    const refreshToken = req.cookies['refresh_token'] as string;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException('No refresh token provided');
+    }
+    await this.authService.logout(refreshToken);
+
+    res.clearCookie('refresh_token');
+
+    return { message: 'Logged out Successfully' };
   }
 
   @ApiBearerAuth()

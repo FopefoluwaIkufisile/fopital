@@ -4,12 +4,14 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
 import 'dotenv/config';
+import { default as cookieParser } from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors({ origin: process.env.FRONTEND_URL, credentials: true });
   app.use(helmet({ contentSecurityPolicy: false }));
+  app.use(cookieParser());
 
   const config = new DocumentBuilder()
     .setTitle('Finance App Api')
