@@ -12,7 +12,7 @@ const protectedRoutes = [
 
 const authRoutes = ["/login", "/register"];
 
-export const proxy = (request: NextRequest) => {
+export default function proxy(request: NextRequest) {
   const session = request.cookies.get("session")?.value;
 
   const { pathname } = request.nextUrl;
@@ -31,4 +31,4 @@ export const proxy = (request: NextRequest) => {
   }
 
   return NextResponse.next();
-};
+}
