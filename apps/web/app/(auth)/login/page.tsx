@@ -12,11 +12,14 @@ import {
   FieldLabel,
   FieldGroup,
   FieldError,
+  FieldDescription,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { EyeOff, Eye } from "lucide-react";
 import axios from "axios";
+import { LeftWelcomeScreen } from "@/components/shared/left-welcome-screen";
+import Link from "next/link";
 
 const LoginPage = () => {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -53,9 +56,13 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl">
-      <div className="flex flex-col gap-4">
-        <h1 className="text-center font-bold">Sign In</h1>
+    <div className=" w-full min-h-screen grid grid-cols-1 lg:grid-cols-[55%_45%] text-white ">
+      <LeftWelcomeScreen />
+      <div
+        className="flex flex-col justify-center items-center gap-10 px-16 py-12 border-l border-[#1A1A1A]
+ "
+      >
+        <h1 className="text-center text-3xl font-bold">Sign In</h1>
         <div className="space-y-5 w-full mx-auto max-w-sm ">
           <form
             id="login-form"
@@ -75,6 +82,7 @@ const LoginPage = () => {
                       id="email"
                       aria-invalid={fieldState.invalid}
                       placeholder="test@example.com"
+                      className="h-10"
                     />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]}></FieldError>
@@ -95,6 +103,7 @@ const LoginPage = () => {
                         type={showPassword ? "text" : "password"}
                         aria-invalid={fieldState.invalid}
                         placeholder="password"
+                        className="h-10"
                       />
                       <button
                         type="button"
@@ -116,17 +125,33 @@ const LoginPage = () => {
               />
             </FieldGroup>
 
-            {serverError && <p className="text-red-500">{serverError}</p>}
+            {serverError && (
+              <div className="w-full">
+                <p
+                  role="alert"
+                  aria-live="assertive"
+                  className="w-full rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center justify-center"
+                >
+                  {serverError}
+                </p>
+              </div>
+            )}
           </form>
           <Field>
             <Button
               type="submit"
-              className="w-full cursor-pointer"
+              className="w-full cursor-pointer hover:bg-[#8B1515] h-10"
               disabled={isSubmitting}
               form="login-form"
             >
               {isSubmitting ? "Signing In" : "Sign in"}
             </Button>
+            <FieldDescription>
+              Dont have an account ?{" "}
+              <Link href={"/register"} className="text-[#8B1515]">
+                Register
+              </Link>
+            </FieldDescription>
           </Field>
         </div>
       </div>

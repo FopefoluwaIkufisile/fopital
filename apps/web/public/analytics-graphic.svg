@@ -1,0 +1,32 @@
+<svg width="100%" viewBox="0 0 680 420" role="img" xmlns="http://www.w3.org/2000/svg">
+<rect width="680" height="420" fill="#0A0A0A" rx="16"/>
+<line x1="80" y1="60" x2="80" y2="340" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="200" y1="60" x2="200" y2="340" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="320" y1="60" x2="320" y2="340" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="440" y1="60" x2="440" y2="340" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="560" y1="60" x2="560" y2="340" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="100" x2="620" y2="100" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="160" x2="620" y2="160" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="220" x2="620" y2="220" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="280" x2="620" y2="280" stroke="#1A1A1A" stroke-width="1"/>
+<line x1="60" y1="340" x2="620" y2="340" stroke="#2A2A2A" stroke-width="1"/>
+<path d="M80 300 C140 290, 160 260, 200 240 C240 220, 260 230, 320 200 C360 178, 380 170, 440 140 C480 118, 510 110, 560 85" fill="none" stroke="#6B0F0F" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>
+<path d="M80 310 C140 300, 160 270, 200 250 C240 230, 260 240, 320 210 C360 188, 380 180, 440 150 C480 128, 510 120, 560 95" fill="none" stroke="#8B1515" stroke-width="2.5"/>
+<path d="M80 310 C140 300, 160 270, 200 250 C240 230, 260 240, 320 210 C360 188, 380 180, 440 150 C480 128, 510 120, 560 95 L560 340 L80 340 Z" fill="#6B0F0F" opacity="0.12"/>
+<circle cx="80" cy="310" r="5" fill="#8B1515" stroke="#C42020" stroke-width="1.5"/>
+<circle cx="200" cy="250" r="5" fill="#8B1515" stroke="#C42020" stroke-width="1.5"/>
+<circle cx="320" cy="210" r="5" fill="#8B1515" stroke="#C42020" stroke-width="1.5"/>
+<circle cx="440" cy="150" r="5" fill="#8B1515" stroke="#C42020" stroke-width="1.5"/>
+<circle cx="560" cy="95" r="6" fill="#C42020" stroke="#E03030" stroke-width="2"/>
+<circle cx="560" cy="95" r="12" fill="none" stroke="#8B1515" stroke-width="1" opacity="0.5"/>
+<circle cx="560" cy="95" r="20" fill="none" stroke="#6B0F0F" stroke-width="0.5" opacity="0.3"/>
+<rect x="460" y="52" width="130" height="34" rx="6" fill="#1A0808" stroke="#8B1515" stroke-width="1"/>
+<text x="525" y="73" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#C42020" font-weight="500">↑ 24.8% this month</text>
+<text x="76" y="358" font-family="system-ui, sans-serif" font-size="11" fill="#3A3A3A" text-anchor="middle">Jan</text>
+<text x="196" y="358" font-family="system-ui, sans-serif" font-size="11" fill="#3A3A3A" text-anchor="middle">Feb</text>
+<text x="316" y="358" font-family="system-ui, sans-serif" font-size="11" fill="#3A3A3A" text-anchor="middle">Mar</text>
+<text x="436" y="358" font-family="system-ui, sans-serif" font-size="11" fill="#3A3A3A" text-anchor="middle">Apr</text>
+<text x="556" y="358" font-family="system-ui, sans-serif" font-size="11" fill="#8B1515" text-anchor="middle" font-weight="500">May</text>
+<rect x="60" y="375" width="560" height="1" fill="#1A1A1A"/>
+<text x="340" y="398" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#3A3A3A" letter-spacing="3">PORTFOLIO GROWTH</text>
+</svg>

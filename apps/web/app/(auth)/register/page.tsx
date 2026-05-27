@@ -12,10 +12,13 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldDescription,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { EyeOff, Eye } from "lucide-react";
 import axios from "axios";
+import { LeftWelcomeScreen } from "@/components/shared/left-welcome-screen";
+import Link from "next/link";
 
 const RegisterPage = () => {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -42,20 +45,24 @@ const RegisterPage = () => {
       router.push("/login");
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        console.log(error.response?.data);
         setServerError(error.response?.data?.message ?? "Something went wrong");
+      } else {
+        setServerError("Something went wrong ");
       }
-      setServerError("Something went wrong ");
     }
   };
+
   return (
-    <div className="w-full max-w-5xl">
-      <div className="flex flex-col gap-4">
-        <h1 className="text-center font-bold">Register Page</h1>
-        <div className="space-y-5 mx-auto max-w-sm w-full">
+    <div className="w-full min-h-screen grid grid-cols-1 lg:grid-cols-[55%_45%] text-white">
+      <LeftWelcomeScreen />
+      <div className="flex flex-col justify-center items-center gap-10 px-16 py-12 border-l border-[#1A1A1A]">
+        <h1 className="text-center text-3xl font-bold">Sign Up</h1>
+        <div className="space-y-5 w-full mx-auto max-w-sm">
           <form
             id="register-form"
             onSubmit={handleSubmit(onSubmit)}
-            className="w-full max-w-sm mx-auto space-y-4"
+            className="space-y-4"
           >
             <FieldGroup>
               <Controller
@@ -69,9 +76,10 @@ const RegisterPage = () => {
                       id="email"
                       aria-invalid={fieldState.invalid}
                       placeholder="test@example.com"
+                      className="h-10"
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]}></FieldError>
+                      <FieldError errors={[fieldState.error]} />
                     )}
                   </Field>
                 )}
@@ -89,6 +97,7 @@ const RegisterPage = () => {
                         aria-invalid={fieldState.invalid}
                         placeholder="password"
                         type={showPassword ? "text" : "password"}
+                        className="h-10"
                       />
                       <button
                         type="button"
@@ -104,7 +113,7 @@ const RegisterPage = () => {
                     </div>
 
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]}></FieldError>
+                      <FieldError errors={[fieldState.error]} />
                     )}
                   </Field>
                 )}
@@ -124,6 +133,7 @@ const RegisterPage = () => {
                         aria-invalid={fieldState.invalid}
                         placeholder="password"
                         type={showConfirmPassword ? "text" : "password"}
+                        className="h-10"
                       />
                       <button
                         type="button"
@@ -141,23 +151,40 @@ const RegisterPage = () => {
                     </div>
 
                     {fieldState.error && (
-                      <FieldError errors={[fieldState.error]}></FieldError>
+                      <FieldError errors={[fieldState.error]} />
                     )}
                   </Field>
                 )}
               />
             </FieldGroup>
-            {serverError && <p className="text-red-500">{serverError}</p>}
+
+            {serverError && (
+              <div className="w-full">
+                <p
+                  role="alert"
+                  aria-live="assertive"
+                  className="w-full rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center justify-center"
+                >
+                  {serverError}
+                </p>
+              </div>
+            )}
           </form>
           <Field>
             <Button
               type="submit"
+              className="w-full cursor-pointer hover:bg-[#8B1515] h-10"
               disabled={isSubmitting}
-              className="w-full cursor-pointer"
               form="register-form"
             >
               {isSubmitting ? "Registering new User" : "Register"}
             </Button>
+            <FieldDescription>
+              Already have an account ?{" "}
+              <Link href={"/login"} className="text-[#8B1515]">
+                Sign in
+              </Link>
+            </FieldDescription>
           </Field>
         </div>
       </div>
