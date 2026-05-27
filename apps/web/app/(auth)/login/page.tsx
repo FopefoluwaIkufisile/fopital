@@ -14,8 +14,10 @@ import {
   FieldError,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useState } from "react";
 
 const LoginPage = () => {
+  const [serverError, setServerError] = useState<string | null>(null);
   const { setAccessToken } = useAuth();
   const router = useRouter();
   const form = useForm<LoginFormData>({
@@ -25,26 +27,24 @@ const LoginPage = () => {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    console.log("onSubmit called", data);
     try {
       const response = await api.post<{ accessToken: string }>(
-        "auth/login",
+        "/auth/login",
         data,
       );
       setAccessToken(response.data.accessToken);
       router.push("/dashboard");
-      console.log(response);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      setServerError("Invalid email or password");
     }
   };
   return (
-    <div className="border-2 border-red-500   w-full max-w-5xl">
+    <div className="w-full max-w-5xl">
       <div className="flex flex-col">
         <div className="text-center">Sign In</div>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-4 w-full border-2 border-green-400 mx-auto max-w-md "
+          className="space-y-4 w-full mx-auto max-w-md "
         >
           <FieldGroup>
             <Controller
@@ -85,9 +85,14 @@ const LoginPage = () => {
               )}
             />
           </FieldGroup>
-          <Button type="submit" className="w-full cursor-pointer">
-            Sign In
+          <Button
+            type="submit"
+            className="w-full cursor-pointer"
+            disabled={form.formState.isSubmitting}
+          >
+            {form.formState.isSubmitting ? "Signing In" : "Sign in"}
           </Button>
+          {serverError && <p className="text-red-500">{serverError}</p>}
         </form>
       </div>
     </div>
