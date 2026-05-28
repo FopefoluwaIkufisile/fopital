@@ -32,7 +32,7 @@ export class TransactionsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @Get(':accountId/transactions')
+  @Get('/accounts/:accountId/transactions')
   async getAccountTransactions(
     @Request() req: RequestWithUser,
     @Param('accountId') accountId: string,

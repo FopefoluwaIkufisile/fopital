@@ -11,6 +11,7 @@ interface AuthContextType {
   accessToken: string | null;
   user: User | null;
   setAccessToken: (token: string | null) => void;
+  isInitialized: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -18,6 +19,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [accessToken, setAccessTokenState] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const decodeToken = (token: string | null): User | null => {
     if (!token) return null;
@@ -37,10 +39,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setAxiosToken(token);
     const decoded = decodeToken(token);
     setUser(decoded);
+    setIsInitialized(true);
   };
 
   return (
-    <AuthContext.Provider value={{ accessToken, setAccessToken, user }}>
+    <AuthContext.Provider
+      value={{ accessToken, setAccessToken, user, isInitialized }}
+    >
       {children}
     </AuthContext.Provider>
   );

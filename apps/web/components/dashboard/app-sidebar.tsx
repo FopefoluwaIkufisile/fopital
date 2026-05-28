@@ -17,11 +17,9 @@ import api from "@/lib/axios";
 import axios from "axios";
 import { navItems } from "./nav-items";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 
 export function AppSidebar() {

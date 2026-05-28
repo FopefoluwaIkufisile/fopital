@@ -74,10 +74,15 @@ export const getAccountMonthlySpending = async (accountId: string) => {
 };
 
 export const getBudgetProgress = async () => {
-  const result = await api.get<
-    { category: string; limit: string; spent: string; remaining: number }[]
-  >(`/analytics/budgetProgress`);
+  const result = await api.get<{
+    results: {
+      category: string;
+      limit: string;
+      spent: string;
+      remaining: number;
+    }[];
+  }>(`/analytics/budgetProgress`);
   const data = result.data;
 
-  return data;
+  return data.results;
 };
