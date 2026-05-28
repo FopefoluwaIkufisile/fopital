@@ -12,11 +12,13 @@ export default function TotalIncome() {
   const currentYear = new Date().getFullYear();
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["total-income"],
+    queryKey: ["total-expense"],
     queryFn: async () =>
       getAllIncomeAndExpenses(currentMonth.toString(), currentYear.toString()),
     enabled: isInitialized && !!accessToken,
   });
+
+
 
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
@@ -36,7 +38,7 @@ export default function TotalIncome() {
         {error ? (
           <ErrorText error={error.message} />
         ) : (
-          <p className="text-2xl font-bold">${data?.expenseSum._sum.amount}</p>
+          <p className="text-2xl font-bold">${data?.expenseSum._sum.amount ?? 0}</p>
         )}
       </CardContent>
     </Card>

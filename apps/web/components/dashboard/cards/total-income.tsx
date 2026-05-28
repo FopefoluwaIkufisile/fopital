@@ -36,7 +36,7 @@ export default function TotalIncome() {
         {error ? (
           <ErrorText error={error.message} />
         ) : (
-          <p className="text-2xl font-bold">${data?.incomeSum._sum.amount}</p>
+          <p className="text-2xl font-bold">${data?.incomeSum._sum.amount ?? 0}</p>
         )}
       </CardContent>
     </Card>
