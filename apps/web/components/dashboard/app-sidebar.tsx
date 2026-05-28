@@ -17,7 +17,7 @@ import api from "@/lib/axios";
 import axios from "axios";
 import { navItems } from "./nav-items";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { usePathname } from "next/navigation";
