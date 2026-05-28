@@ -1,3 +1,3 @@
 export default function DashboardPage() {
-  return <div>Dashboard</div>;
+  return <div className="border-2 border-red-500">Dashboard</div>;
 }
