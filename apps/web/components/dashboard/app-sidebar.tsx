@@ -33,12 +33,18 @@ export function AppSidebar() {
       await api.post("/auth/logout");
       setAccessToken(null);
       router.push("/login");
+      console.log("hit login success");
     } catch (error) {
+      console.log("hit error");
       if (axios.isAxiosError(error)) {
         // setServerError(error.response?.data?.message ?? "Something went wrong");
       } else {
         // setServerError("Set server error");
       }
+    } finally {
+      console.log("hit finally");
+      setAccessToken(null);
+      window.location.href = "/login";
     }
   };
 

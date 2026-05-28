@@ -1,24 +1,43 @@
 "use client";
 
-import { getNetWorth } from "@/lib/api/analytics";
+import { getAllIncomeAndExpenses } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/auth-context";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorText } from "@/components/ui/error-text";
 
-export default function TotalExpense() {
+export default function TotalIncome() {
+  const currentMonth = new Date().getMonth() + 1;
+  const currentYear = new Date().getFullYear();
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["net-worth"],
-    queryFn: async () => getNetWorth(),
+    queryKey: ["total-income"],
+    queryFn: async () =>
+      getAllIncomeAndExpenses(currentMonth.toString(), currentYear.toString()),
     enabled: isInitialized && !!accessToken,
   });
-  return (
-    <Card className="w-full">
+
+  return isLoading ? (
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader>
-        <CardTitle>Net Worth</CardTitle>
+        <Skeleton className="h-6 w-2/3" />
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-bold">${data}</p>
+        <Skeleton className="h-10 w-full" />
+      </CardContent>
+    </Card>
+  ) : (
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
+      <CardHeader>
+        <CardTitle>Total Expense</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {error ? (
+          <ErrorText error={error.message} />
+        ) : (
+          <p className="text-2xl font-bold">${data?.expenseSum._sum.amount}</p>
+        )}
       </CardContent>
     </Card>
   );

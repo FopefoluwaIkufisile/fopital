@@ -39,7 +39,7 @@ api.interceptors.response.use(
         setAxiosToken(data.accessToken);
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
         return api(originalRequest);
-      } catch {
+      } catch (error) {
         setAxiosToken(null);
         window.location.href = "/login";
       }

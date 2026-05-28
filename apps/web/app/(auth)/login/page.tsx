@@ -20,6 +20,7 @@ import { EyeOff, Eye } from "lucide-react";
 import axios from "axios";
 import { LeftWelcomeScreen } from "@/components/shared/left-welcome-screen";
 import Link from "next/link";
+import { ErrorText } from "@/components/ui/error-text";
 
 const LoginPage = () => {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -125,17 +126,7 @@ const LoginPage = () => {
               />
             </FieldGroup>
 
-            {serverError && (
-              <div className="w-full">
-                <p
-                  role="alert"
-                  aria-live="assertive"
-                  className="w-full rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-center justify-center"
-                >
-                  {serverError}
-                </p>
-              </div>
-            )}
+            {serverError && <ErrorText error={serverError} />}
           </form>
           <Field>
             <Button

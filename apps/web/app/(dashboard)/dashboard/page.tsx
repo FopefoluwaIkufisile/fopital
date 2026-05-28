@@ -4,8 +4,8 @@ import TotalIncome from "@/components/dashboard/cards/total-income";
 
 export default function DashboardPage() {
   return (
-    <div className="border-2 border-red-500">
-      <div className="flex border-2 border-blue-500 gap-2">
+    <div className="">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <NetWorth />
         <TotalIncome />
         <TotalExpense />

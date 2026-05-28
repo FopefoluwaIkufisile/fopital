@@ -52,7 +52,7 @@ export class AuthController {
     });
     return { accessToken };
   }
-
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post('refresh')
   async refresh(@Req() req: express.Request) {
     const refreshToken = req.cookies['refresh_token'] as string;
@@ -70,13 +70,18 @@ export class AuthController {
   ) {
     const refreshToken = req.cookies['refresh_token'] as string;
 
-    if (!refreshToken) {
-      throw new UnauthorizedException('No refresh token provided');
-    }
-    await this.authService.logout(refreshToken);
-
     res.clearCookie('refresh_token');
     res.clearCookie('session');
+
+    if (!refreshToken) {
+      return { message: 'Logged out Successfully' };
+    }
+
+    try {
+      await this.authService.logout(refreshToken);
+    } catch {
+      // nothing
+    }
 
     return { message: 'Logged out Successfully' };
   }
