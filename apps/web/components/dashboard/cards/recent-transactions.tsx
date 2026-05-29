@@ -6,14 +6,9 @@ import { getAllTransactions } from "@/lib/api/transactions";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { Button } from "@/components/ui/button";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import Link from "next/link";
+import TransactionRow from "../utilities/transaction-row";
 function RecentTransactions() {
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
@@ -21,8 +16,14 @@ function RecentTransactions() {
     queryFn: async () => getAllTransactions(),
     enabled: isInitialized && !!accessToken,
   });
+  const chartData = data
 
-  const chartData = data?.slice(0, 7);
+    ?.sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    )
+
+    .slice(0, 7);
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader>
@@ -45,7 +46,9 @@ function RecentTransactions() {
       </CardHeader>
       <CardContent>
         <div className=" divide-y divide-[#1A1A1A]">
-          {chartData?.length === 0 ? (
+          {error ? (
+            <ErrorText error={error.message} />
+          ) : chartData?.length === 0 ? (
             <Empty>
               <EmptyHeader>
                 <EmptyTitle className="text-lg">
@@ -55,29 +58,7 @@ function RecentTransactions() {
             </Empty>
           ) : (
             chartData?.map((transaction) => (
-              <div
-                className="flex justify-between items-center py-3"
-                key={transaction.id}
-              >
-                <div>
-                  <p className="font-medium text-lg">
-                    {transaction.description ??
-                      transaction.category ??
-                      "Transaction"}
-                  </p>
-                  <p>{new Date(transaction.createdAt).toLocaleDateString()}</p>
-                </div>
-                <p
-                  className={
-                    transaction.transactionType === "INCOME"
-                      ? "text-green-400"
-                      : "text-red-400"
-                  }
-                >
-                  {transaction.transactionType === "INCOME" ? "+" : "-"}$
-                  {transaction.amount}
-                </p>
-              </div>
+              <TransactionRow transaction={transaction} key={transaction.id} />
             ))
           )}
         </div>

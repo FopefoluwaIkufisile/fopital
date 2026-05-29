@@ -27,7 +27,14 @@ const RegisterPage = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      email: "",
+      password: "",
+      confirmPassword: "",
+      firstName: "",
+      lastName: "",
+      username: "",
+    },
     mode: "onChange",
   });
   const router = useRouter();
@@ -77,6 +84,63 @@ const RegisterPage = () => {
                       id="email"
                       aria-invalid={fieldState.invalid}
                       placeholder="test@example.com"
+                      className="h-10"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="firstName"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="first-name">Firstname</FieldLabel>
+                    <Input
+                      {...field}
+                      id="first-name"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="First Name"
+                      className="h-10"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="lastName"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="Last Name">Lastname</FieldLabel>
+                    <Input
+                      {...field}
+                      id="last-name"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="Last Name"
+                      className="h-10"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="username"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="user-name">Username</FieldLabel>
+                    <Input
+                      {...field}
+                      id="user-name"
+                      aria-invalid={fieldState.invalid}
+                      placeholder="User name"
                       className="h-10"
                     />
                     {fieldState.invalid && (

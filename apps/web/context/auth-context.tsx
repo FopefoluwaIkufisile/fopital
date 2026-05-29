@@ -5,6 +5,8 @@ import { setAxiosToken } from "@/lib/axios";
 interface User {
   userId: string;
   email: string;
+  username: string;
+  firstname: string;
 }
 
 interface AuthContextType {
@@ -28,7 +30,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const base64 = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
       const json = atob(base64);
       const payload = JSON.parse(json);
-      return { userId: payload.sub, email: payload.email };
+      return {
+        userId: payload.sub,
+        email: payload.email,
+        username: payload.username,
+        firstname: payload.firstname,
+      };
     } catch {
       return null;
     }

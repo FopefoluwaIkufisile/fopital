@@ -15,7 +15,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import api from "@/lib/axios";
 import axios from "axios";
-import { navItems } from "./nav-items";
+import { navItems } from "./utilities/nav-items";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "../ui/avatar";
@@ -92,6 +92,7 @@ export function AppSidebar() {
               </Avatar>
             </div>
             <div className="w-full group-data-[collapsible=icon]:hidden">
+              <p>{user?.firstname}</p>
               <p>{user?.email}</p>
             </div>
           </div>

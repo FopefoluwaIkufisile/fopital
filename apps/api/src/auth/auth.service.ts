@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { UpdateDto } from './dto/update.dto';
 
 @Injectable()
 export class AuthService {
@@ -28,7 +29,13 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
     const user = await this.prisma.user.create({
-      data: { email: dto.email, hashedPassword },
+      data: {
+        email: dto.email,
+        hashedPassword,
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        username: dto.username,
+      },
     });
 
     return { message: 'User Created', id: user.id };
@@ -56,7 +63,12 @@ export class AuthService {
       where: { userId: userExists.id },
     });
 
-    const payload = { sub: userExists.id, email: userExists.email };
+    const payload = {
+      sub: userExists.id,
+      email: userExists.email,
+      username: userExists.username,
+      firstname: userExists.firstName,
+    };
 
     const accessToken = this.jwt.sign(payload);
 
@@ -106,7 +118,12 @@ export class AuthService {
       throw new UnauthorizedException('Token Does not Exist');
     }
 
-    const payload = { sub: tokenExists.user.id, email: tokenExists.user.email };
+    const payload = {
+      sub: tokenExists.user.id,
+      email: tokenExists.user.email,
+      username: tokenExists.user.username,
+      firstname: tokenExists.user.firstName,
+    };
     const accessToken = this.jwt.sign(payload);
     return { accessToken };
   }

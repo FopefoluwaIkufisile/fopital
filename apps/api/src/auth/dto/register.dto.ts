@@ -19,4 +19,20 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(64)
   password!: string;
+
+  @ApiProperty({ example: 'firstname' })
+  @IsString()
+  @IsNotEmpty()
+  firstName!: string;
+
+  @ApiProperty({ example: 'lastname' })
+  @IsString()
+  @IsNotEmpty()
+  lastName!: string;
+
+  @ApiProperty({ example: 'username' })
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(3)
+  username!: string;
 }

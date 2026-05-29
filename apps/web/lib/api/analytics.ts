@@ -1,5 +1,12 @@
 import api from "../axios";
 
+type BudgetProgressRow = {
+  category: string;
+  limit: string | number;
+  spent: string | number;
+  remaining: number;
+};
+
 export const getNetWorth = async () => {
   const result = await api.get<{ netWorth: string }>(`/analytics/netWorth`);
   const data = result.data;
@@ -75,12 +82,7 @@ export const getAccountMonthlySpending = async (accountId: string) => {
 
 export const getBudgetProgress = async () => {
   const result = await api.get<{
-    results: {
-      category: string;
-      limit: string;
-      spent: string;
-      remaining: number;
-    }[];
+    results: BudgetProgressRow[];
   }>(`/analytics/budgetProgress`);
   const data = result.data;
 
