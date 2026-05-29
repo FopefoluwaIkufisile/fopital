@@ -894,6 +894,9 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const UserScalarFieldEnum = {
   id: 'id',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  username: 'username',
   email: 'email',
   hashedPassword: 'hashedPassword',
   createdAt: 'createdAt'
