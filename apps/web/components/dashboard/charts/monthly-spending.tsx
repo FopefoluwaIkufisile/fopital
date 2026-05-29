@@ -42,8 +42,10 @@ function MonthlySpending() {
       <CardContent className="w-full h-125 lg:h-full">
         {error ? (
           <ErrorText error="Failed to Load Line Chart" />
-        ) : data === null || data?.length === 0 ? (
-          <ErrorText error="Not enough data to view Line Chart" />
+        ) : data === null ||
+          data?.length === 0 ||
+          !data?.some((item) => parseFloat(item.expenses.toString()) > 0) ? (
+          <ErrorText error="Not enough data to view Chart" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart

@@ -1,4 +1,5 @@
 import NetWorth from "@/components/dashboard/cards/net-worth";
+import RecentTransactions from "@/components/dashboard/cards/recent-transactions";
 import TotalExpense from "@/components/dashboard/cards/total-expense";
 import TotalIncome from "@/components/dashboard/cards/total-income";
 import MonthlySpending from "@/components/dashboard/charts/monthly-spending";
@@ -14,7 +15,10 @@ export default function DashboardPage() {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <SpendingByCategory />
-        <MonthlySpending/>
+        <MonthlySpending />
+      </div>
+      <div>
+        <RecentTransactions />
       </div>
     </div>
   );
