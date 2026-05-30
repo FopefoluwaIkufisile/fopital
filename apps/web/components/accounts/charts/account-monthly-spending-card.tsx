@@ -1,0 +1,80 @@
+"use client";
+
+import {
+  getAccountMonthlySpending,
+  getAllMonthlySpending,
+} from "@/lib/api/analytics";
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
+import { useAuth } from "@/context/auth-context";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorText } from "@/components/ui/error-text";
+
+function AccountMonthlySpendingCard({ id }: { id: string }) {
+  const { accessToken, isInitialized } = useAuth();
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["account-monthly-spending"],
+    queryFn: async () => getAccountMonthlySpending(id),
+    enabled: isInitialized && !!accessToken,
+  });
+
+  const chartData =
+    data?.map((item) => ({
+      name: `${item.month}/${item.year}`,
+      value: parseFloat(item.expenses.toString()),
+    })) ?? [];
+  return isLoading ? (
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
+      <CardContent>
+        <Skeleton className="h-50 w-full" />
+      </CardContent>
+    </Card>
+  ) : (
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white flex items-center">
+      <CardHeader className="w-full">
+        <CardTitle className="text-center ">Monthly Spending</CardTitle>
+      </CardHeader>
+      <CardContent className="w-full h-125 lg:h-full">
+        {error ? (
+          <ErrorText error="Failed to Load Line Chart" />
+        ) : data === null ||
+          data?.length === 0 ||
+          !data?.some((item) => parseFloat(item.expenses.toString()) > 0) ? (
+          <ErrorText error="Not enough data to view Chart" />
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={chartData}
+              className="cursor-pointer"
+              style={{ cursor: "pointer" }}
+            >
+              <XAxis
+                dataKey="name"
+                tick={{ fill: "#9CA3AF" }}
+                axisLine={{ stroke: "#1A1A1A" }}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fill: "#9CA3AF" }}
+                axisLine={{ stroke: "#1A1A1A" }}
+                tickLine={false}
+              />
+              <Tooltip />
+              <Line dataKey="value" stroke="#8B1515" type="monotone" />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default AccountMonthlySpendingCard;

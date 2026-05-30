@@ -9,8 +9,8 @@ function BudgetProgressRow({
 }: {
   budget: {
     category: string;
-    limit: string;
-    spent: string;
+    limit: string | number;
+    spent: string | number;
     remaining: number;
   };
 }) {
@@ -20,7 +20,7 @@ function BudgetProgressRow({
     <Field className="space-y-2">
       <FieldLabel className="flex justify-between">
         <p>{budget.category}</p>
-        <p>{percentage}%</p>
+        <p>{Math.min(percentage, 100)}%</p>
       </FieldLabel>
       <Progress
         value={percentage}

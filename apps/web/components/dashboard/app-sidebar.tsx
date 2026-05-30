@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/context/auth-context";
 import api from "@/lib/axios";
-import axios from "axios";
 import { navItems } from "./utilities/nav-items";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -23,7 +22,6 @@ import { usePathname } from "next/navigation";
 import { Button } from "../ui/button";
 
 export function AppSidebar() {
-  //   const [serverError, setServerError] = useState<string | null>(null);
   const router = useRouter();
   const { user, setAccessToken } = useAuth();
 
@@ -33,16 +31,8 @@ export function AppSidebar() {
       await api.post("/auth/logout");
       setAccessToken(null);
       router.push("/login");
-      console.log("hit login success");
     } catch (error) {
-      console.log("hit error");
-      if (axios.isAxiosError(error)) {
-        // setServerError(error.response?.data?.message ?? "Something went wrong");
-      } else {
-        // setServerError("Set server error");
-      }
     } finally {
-      console.log("hit finally");
       setAccessToken(null);
       window.location.href = "/login";
     }
@@ -61,7 +51,7 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-3">
+            <SidebarMenu className="space-y-1">
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.title} className="px-3">
                   <SidebarMenuButton

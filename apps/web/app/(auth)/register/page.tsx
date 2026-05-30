@@ -53,7 +53,6 @@ const RegisterPage = () => {
       router.push("/login");
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        console.log(error.response?.data);
         setServerError(error.response?.data?.message ?? "Something went wrong");
       } else {
         setServerError("Something went wrong ");

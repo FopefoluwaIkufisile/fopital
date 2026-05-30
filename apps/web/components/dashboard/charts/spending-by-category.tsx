@@ -9,12 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
 
 const COLORS = [
-  "#FF6B6B",
-  "#C42020",
-  "#8B1515",
-  "#E03030",
-  "#FF9999",
-  "#FFB3B3",
+  "#3B82F6", // blue
+  "#10B981", // emerald
+  "#F59E0B", // amber
+  "#EF4444", // red
+  "#8B5CF6", // violet
+  "#06B6D4", // cyan
 ];
 
 function SpendingByCategory() {

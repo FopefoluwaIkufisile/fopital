@@ -95,7 +95,6 @@ export class AnalyticsService {
     const startDate = new Date(year, month - 1, 1);
     const endDate = new Date(year, month, 0, 23, 59, 59);
 
-    console.log('startDate:', startDate, 'endDate:', endDate);
     const categories = await this.prisma.transaction.groupBy({
       by: ['category'],
       where: {

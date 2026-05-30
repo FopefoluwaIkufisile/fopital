@@ -5,8 +5,6 @@ import { useAuth } from "@/context/auth-context";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
-import { Progress } from "@/components/ui/progress";
-import { Field } from "@/components/ui/field";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import BudgetProgressRow from "../utilities/budget-progress-row";

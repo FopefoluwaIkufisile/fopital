@@ -51,7 +51,10 @@ function TransactionRow({
         }
       >
         {transaction.transactionType === "INCOME" ? "+" : "-"}$
-        {transaction.amount}
+        {Number(transaction.amount).toLocaleString("en-CA", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}
       </p>
     </div>
   );
