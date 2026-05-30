@@ -9,11 +9,12 @@ import { useRouter } from "next/navigation";
 function DeleteAccountForm({ close, id }: { close: () => void; id: string }) {
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showForce, setShowForce] = useState(false);
   const router = useRouter();
-  const handleDelete = async () => {
+  const handleDelete = async (force = false) => {
     try {
       await api.delete<{ message: string; accountName: string }>(
-        `/accounts/${id}`,
+        `/accounts/${id}?force=${force}`,
       );
       close();
       router.push("/accounts");
@@ -22,6 +23,9 @@ function DeleteAccountForm({ close, id }: { close: () => void; id: string }) {
     } catch (error) {
       if (axios.isAxiosError(error)) {
         setServerError(error.response?.data?.message ?? "Something went wrong");
+        if (error.response?.data?.message.includes("existing transactions")) {
+          setShowForce(true);
+        }
       } else {
         setServerError("Something went wrong ");
       }
@@ -37,9 +41,21 @@ function DeleteAccountForm({ close, id }: { close: () => void; id: string }) {
         >
           Cancel
         </Button>
-        <Button className="bg-red-600 cursor-pointer" onClick={handleDelete}>
-          Delete
-        </Button>
+        {showForce ? (
+          <Button
+            className="bg-red-600 cursor-pointer"
+            onClick={() => handleDelete(true)}
+          >
+            Delete with transactions ?
+          </Button>
+        ) : (
+          <Button
+            className="bg-red-600 cursor-pointer"
+            onClick={() => handleDelete()}
+          >
+            Delete
+          </Button>
+        )}
       </div>
       {serverError && <ErrorText error={serverError} />}
     </>

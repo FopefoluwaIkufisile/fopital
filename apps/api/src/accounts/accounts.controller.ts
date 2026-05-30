@@ -8,6 +8,7 @@ import {
   Param,
   UseGuards,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { CreateAccountDto } from './dto/createaccount.dto';
 import { AccountsService } from './accounts.service';
@@ -61,7 +62,15 @@ export class AccountsController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  async deleteOne(@Request() req: RequestWithUser, @Param('id') id: string) {
-    return this.accountsService.deleteAccount(req.user.userId, id);
+  async deleteOne(
+    @Request() req: RequestWithUser,
+    @Param('id') id: string,
+    @Query('force') force: string,
+  ) {
+    return this.accountsService.deleteAccount(
+      req.user.userId,
+      id,
+      force === 'true',
+    );
   }
 }

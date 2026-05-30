@@ -3,9 +3,9 @@ import RecentTransactions from "@/components/dashboard/cards/recent-transactions
 import TotalExpense from "@/components/dashboard/cards/total-expense";
 import TotalIncome from "@/components/dashboard/cards/total-income";
 import { BudgetProgress } from "@/components/dashboard/charts/budget-progress";
-import MonthlySpending from "@/components/dashboard/charts/monthly-spending";
+import MonthlySpending from "@/components/charts/monthly-spending";
 import { SavingsGoalsOverview } from "@/components/dashboard/charts/savings-goals-overview";
-import SpendingByCategory from "@/components/dashboard/charts/spending-by-category";
+import SpendingByCategory from "@/components/charts/spending-by-category";
 import { Greeting } from "@/components/dashboard/utilities/greeting";
 
 export default function DashboardPage() {

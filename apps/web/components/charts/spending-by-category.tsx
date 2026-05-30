@@ -1,6 +1,9 @@
 "use client";
 
-import { getAllSpendingByCategory } from "@/lib/api/analytics";
+import {
+  getAccountSpendingByCategory,
+  getAllSpendingByCategory,
+} from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PieChart, Pie, Tooltip, Cell, Legend } from "recharts";
@@ -17,14 +20,28 @@ const COLORS = [
   "#06B6D4", // cyan
 ];
 
-function SpendingByCategory() {
+function SpendingByCategory({ accountId }: { accountId?: string }) {
   const currentMonth = new Date().getMonth() + 1;
   const currentYear = new Date().getFullYear();
+  const queryFn = accountId
+    ? () =>
+        getAccountSpendingByCategory(
+          currentMonth.toString(),
+          currentYear.toString(),
+          accountId,
+        )
+    : () =>
+        getAllSpendingByCategory(
+          currentMonth.toString(),
+          currentYear.toString(),
+        );
+
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["spending-by-category"],
-    queryFn: async () =>
-      getAllSpendingByCategory(currentMonth.toString(), currentYear.toString()),
+    queryKey: accountId
+      ? ["spending-by-category", accountId, currentMonth, currentYear]
+      : ["spending-by-category", currentMonth, currentYear],
+    queryFn,
     enabled: isInitialized && !!accessToken,
   });
 

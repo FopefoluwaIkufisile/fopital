@@ -74,15 +74,16 @@ export class AccountsService {
     return { message: 'Account Updated Successfully', account: updated };
   }
 
-  async deleteAccount(userId: string, id: string) {
+  async deleteAccount(userId: string, id: string, force: boolean) {
     const accountExists = await this.prisma.account.findFirst({
       where: { userId, id },
     });
 
     if (!accountExists) {
-      throw new NotFoundException(
-        'User does not have the permission to do this',
-      );
+      throw new NotFoundException('Account not found');
+    }
+    if (force) {
+      await this.prisma.transaction.deleteMany({ where: { accountId: id } });
     }
 
     try {
