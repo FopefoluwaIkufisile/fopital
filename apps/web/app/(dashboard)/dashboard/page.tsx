@@ -1,7 +1,7 @@
 import NetWorth from "@/components/dashboard/cards/net-worth";
-import RecentTransactions from "@/components/dashboard/cards/recent-transactions";
-import TotalExpense from "@/components/dashboard/cards/total-expense";
-import TotalIncome from "@/components/dashboard/cards/total-income";
+import RecentTransactions from "@/components/cards/recent-transactions";
+import TotalExpense from "@/components/cards/total-expense";
+import TotalIncome from "@/components/cards/total-income";
 import { BudgetProgress } from "@/components/dashboard/charts/budget-progress";
 import MonthlySpending from "@/components/charts/monthly-spending";
 import { SavingsGoalsOverview } from "@/components/dashboard/charts/savings-goals-overview";

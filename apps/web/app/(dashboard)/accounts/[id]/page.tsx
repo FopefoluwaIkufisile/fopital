@@ -1,9 +1,10 @@
-import AccountMonthlySpendingCard from "@/components/accounts/charts/account-monthly-spending-card";
-import AccountSpendingByCategoryCard from "@/components/accounts/charts/account-spending-by-category-card";
 import AccountDetailsCard from "@/components/accounts/utilities/account-details-card";
-import AccountExpenseCard from "@/components/accounts/utilities/account-expense-card";
-import AccountIncomeCard from "@/components/accounts/utilities/account-income-card";
-import AccountRecentTransactionsCard from "@/components/accounts/utilities/account-recent-transactions-card";
+
+import MonthlySpending from "@/components/charts/monthly-spending";
+import SpendingByCategory from "@/components/charts/spending-by-category";
+import TotalExpense from "@/components/cards/total-expense";
+import TotalIncome from "@/components/cards/total-income";
+import RecentTransactions from "@/components/cards/recent-transactions";
 
 async function AccountDetails({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,14 +13,14 @@ async function AccountDetails({ params }: { params: Promise<{ id: string }> }) {
     <div className="flex flex-col gap-3">
       <AccountDetailsCard id={id} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AccountIncomeCard id={id} />
-        <AccountExpenseCard id={id} />
+        <TotalIncome accountId={id} />
+        <TotalExpense accountId={id} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AccountSpendingByCategoryCard id={id} />
-        <AccountMonthlySpendingCard id={id} />
+        <SpendingByCategory accountId={id} />
+        <MonthlySpending accountId={id} />
       </div>
-      <AccountRecentTransactionsCard id={id} />
+      <RecentTransactions accountId={id} />
     </div>
   );
 }

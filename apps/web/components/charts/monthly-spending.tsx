@@ -1,6 +1,9 @@
 "use client";
 
-import { getAllMonthlySpending } from "@/lib/api/analytics";
+import {
+  getAccountMonthlySpending,
+  getAllMonthlySpending,
+} from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -15,11 +18,16 @@ import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
 
-function MonthlySpending() {
+function MonthlySpending({ accountId }: { accountId?: string }) {
   const { accessToken, isInitialized } = useAuth();
+  const queryFn = accountId
+    ? () => getAccountMonthlySpending(accountId)
+    : () => getAllMonthlySpending();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["monthly-spending"],
-    queryFn: async () => getAllMonthlySpending(),
+    queryKey: accountId
+      ? ["monthly-spending", accountId]
+      : ["monthly-spending"],
+    queryFn,
     enabled: isInitialized && !!accessToken,
   });
 
@@ -39,7 +47,7 @@ function MonthlySpending() {
       <CardHeader className="w-full">
         <CardTitle className="text-center ">Monthly Spending</CardTitle>
       </CardHeader>
-      <CardContent className="w-full h-125 lg:h-full">
+      <CardContent className="w-full h-125 ">
         {error ? (
           <ErrorText error="Failed to Load Line Chart" />
         ) : data === null ||

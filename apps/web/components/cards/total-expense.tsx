@@ -1,24 +1,37 @@
 "use client";
 
-import { getAllIncomeAndExpenses } from "@/lib/api/analytics";
+import {
+  getAccountIncomeAndExpenses,
+  getAllIncomeAndExpenses,
+} from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
 
-export default function TotalIncome() {
+export default function TotalExpense({ accountId }: { accountId?: string }) {
   const currentMonth = new Date().getMonth() + 1;
   const currentYear = new Date().getFullYear();
+
+  const queryFn = accountId
+    ? () =>
+        getAccountIncomeAndExpenses(
+          currentMonth.toString(),
+          currentYear.toString(),
+          accountId,
+        )
+    : () =>
+        getAllIncomeAndExpenses(
+          currentMonth.toString(),
+          currentYear.toString(),
+        );
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["total-expense"],
-    queryFn: async () =>
-      getAllIncomeAndExpenses(currentMonth.toString(), currentYear.toString()),
+    queryKey: accountId ? ["total-expense", accountId] : ["total-expense"],
+    queryFn,
     enabled: isInitialized && !!accessToken,
   });
-
-
 
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
@@ -32,13 +45,15 @@ export default function TotalIncome() {
   ) : (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader>
-        <CardTitle>Total Expense</CardTitle>
+        <CardTitle>{accountId ? "Account" : "Total"} Expense</CardTitle>
       </CardHeader>
       <CardContent>
         {error ? (
           <ErrorText error={error.message} />
         ) : (
-          <p className="text-2xl font-bold">${data?.expenseSum._sum.amount ?? 0}</p>
+          <p className="text-2xl font-bold">
+            ${data?.expenseSum._sum.amount ?? 0}
+          </p>
         )}
       </CardContent>
     </Card>

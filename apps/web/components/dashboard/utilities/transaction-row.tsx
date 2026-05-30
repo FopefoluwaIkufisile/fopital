@@ -4,6 +4,7 @@ import { useAuth } from "@/context/auth-context";
 
 function TransactionRow({
   transaction,
+  accountId,
 }: {
   transaction: {
     id: string;
@@ -14,6 +15,7 @@ function TransactionRow({
     category: string;
     createdAt: string;
   };
+  accountId?: string;
 }) {
   const { accessToken, isInitialized } = useAuth();
   const { data } = useQuery({
@@ -28,8 +30,8 @@ function TransactionRow({
     >
       <div>
         <p className="font-medium text-lg">
-          {transaction.description ?? transaction.category ?? "Transaction"}{" "}
-          {" - "} {data?.accountName}
+          {transaction.description ?? transaction.category ?? "Transaction"}
+          {accountId ? null : " - "} {accountId ? null : data?.accountName}
         </p>
         <p>
           {new Date(transaction.createdAt).toLocaleString("en-CA", {

@@ -1,20 +1,35 @@
 "use client";
 
-import { getAllIncomeAndExpenses, getNetWorth } from "@/lib/api/analytics";
+import {
+  getAccountIncomeAndExpenses,
+  getAllIncomeAndExpenses,
+} from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
 
-export default function TotalIncome() {
+export default function TotalIncome({ accountId }: { accountId?: string }) {
   const currentMonth = new Date().getMonth() + 1;
   const currentYear = new Date().getFullYear();
+
+  const queryFn = accountId
+    ? () =>
+        getAccountIncomeAndExpenses(
+          currentMonth.toString(),
+          currentYear.toString(),
+          accountId,
+        )
+    : () =>
+        getAllIncomeAndExpenses(
+          currentMonth.toString(),
+          currentYear.toString(),
+        );
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["total-income"],
-    queryFn: async () =>
-      getAllIncomeAndExpenses(currentMonth.toString(), currentYear.toString()),
+    queryKey: accountId ? ["total-income", accountId] : ["total-income"],
+    queryFn,
     enabled: isInitialized && !!accessToken,
   });
 
@@ -30,13 +45,15 @@ export default function TotalIncome() {
   ) : (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader>
-        <CardTitle>Total Income</CardTitle>
+        <CardTitle>{accountId ? "Account" : "Total"} Income</CardTitle>
       </CardHeader>
       <CardContent>
         {error ? (
           <ErrorText error={error.message} />
         ) : (
-          <p className="text-2xl font-bold">${data?.incomeSum._sum.amount ?? 0}</p>
+          <p className="text-2xl font-bold">
+            ${data?.incomeSum._sum.amount ?? 0}
+          </p>
         )}
       </CardContent>
     </Card>

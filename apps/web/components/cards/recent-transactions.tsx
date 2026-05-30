@@ -2,22 +2,30 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/context/auth-context";
-import { getAllTransactions } from "@/lib/api/transactions";
+import {
+  getAccountTransactions,
+  getAllTransactions,
+} from "@/lib/api/transactions";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import Link from "next/link";
-import TransactionRow from "../utilities/transaction-row";
-function RecentTransactions() {
+import TransactionRow from "../dashboard/utilities/transaction-row";
+function RecentTransactions({ accountId }: { accountId?: string }) {
   const { accessToken, isInitialized } = useAuth();
+
+  const queryFn = accountId
+    ? () => getAccountTransactions(accountId)
+    : () => getAllTransactions();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["recent-transactions"],
-    queryFn: async () => getAllTransactions(),
+    queryKey: accountId
+      ? ["recent-transactions", accountId]
+      : ["recent-transactions"],
+    queryFn,
     enabled: isInitialized && !!accessToken,
   });
   const chartData = data
-
     ?.sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
@@ -58,7 +66,11 @@ function RecentTransactions() {
             </Empty>
           ) : (
             chartData?.map((transaction) => (
-              <TransactionRow transaction={transaction} key={transaction.id} />
+              <TransactionRow
+                transaction={transaction}
+                key={transaction.id}
+                accountId={accountId}
+              />
             ))
           )}
         </div>
