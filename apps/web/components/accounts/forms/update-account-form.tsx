@@ -10,33 +10,54 @@ import api from "@/lib/axios";
 import axios from "axios";
 import { Controller, useForm } from "react-hook-form";
 import {
-  createAccountData,
-  createAccountSchema,
+  updateAccountData,
+  updateAccountSchema,
 } from "@/lib/schemas/account.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 
-function UpdateAccountForm({ close }: { close: () => void }) {
+function UpdateAccountForm({
+  close,
+  id,
+  data,
+}: {
+  close: () => void;
+  id: string;
+  data:
+    | {
+        accountName: string;
+        balance: string;
+        userId: string;
+        createdAt: string;
+      }
+    | undefined;
+}) {
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const form = useForm<createAccountData>({
-    resolver: zodResolver(createAccountSchema),
-    defaultValues: { accountName: "", balance: undefined },
+  const form = useForm<updateAccountData>({
+    resolver: zodResolver(updateAccountSchema),
+    defaultValues: {
+      accountName: data?.accountName ?? "",
+      balance: data?.balance ? parseFloat(data?.balance) : undefined,
+    },
     mode: "onChange",
   });
 
-  const onSubmit = async (data: createAccountData) => {
+  const onSubmit = async (data: updateAccountData) => {
     try {
-      await api.post<{ message: string; accountName: string }>(
-        "/accounts",
+      await api.patch<{ message: string; accountName: string }>(
+        `/accounts/${id}`,
         data,
       );
       close();
 
       await queryClient.invalidateQueries({ queryKey: ["all-accounts"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["account-details", id],
+      });
     } catch (error) {
       if (axios.isAxiosError(error)) {
         setServerError(error.response?.data?.message ?? "Something went wrong");
@@ -55,7 +76,7 @@ function UpdateAccountForm({ close }: { close: () => void }) {
   return (
     <>
       <form
-        id="create-account-form"
+        id="update-account-form"
         onSubmit={handleSubmit(onSubmit)}
         className="space-y-4"
       >
@@ -117,9 +138,9 @@ function UpdateAccountForm({ close }: { close: () => void }) {
           type="submit"
           className="w-full cursor-pointer hover:bg-[#8B1515] h-10"
           disabled={isSubmitting}
-          form="create-account-form"
+          form="update-account-form"
         >
-          {isSubmitting ? "Creating Account" : "Create Account"}
+          {isSubmitting ? "Updating Account" : "Edit Account"}
         </Button>
       </Field>
     </>

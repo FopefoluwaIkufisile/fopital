@@ -21,7 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useState } from "react";
-import CreateAccountForm from "../utilities/create-account-form";
+import CreateAccountForm from "../forms/create-account-form";
 
 function Accounts() {
   const [open, setOpen] = useState<false | true>(false);
@@ -57,12 +57,8 @@ function Accounts() {
         <DialogContent className="sm:max-w-sm ">
           <DialogHeader>
             <DialogTitle>Create Account</DialogTitle>
-            <DialogDescription>
-              Make changes to your profile here. Click save when you&apos;re
-              done.
-            </DialogDescription>
           </DialogHeader>
-          <CreateAccountForm close={() => setOpen(false)}  />
+          <CreateAccountForm close={() => setOpen(false)} />
         </DialogContent>
       </Card>
     </Dialog>

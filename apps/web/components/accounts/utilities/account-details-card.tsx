@@ -14,63 +14,103 @@ import {
 import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import UpdateAccountForm from "../forms/update-account-form";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import DeleteAccountForm from "../forms/delete-account-form";
 
 function AccountDetailsCard({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["account-details"],
+    queryKey: ["account-details", id],
     queryFn: async () => getAccount(id),
     enabled: isInitialized && !!accessToken,
   });
+
   return (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white ">
-      <CardHeader className="flex justify-between items-center ">
-        <CardTitle>Account Details</CardTitle>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/accounts"
-            className="text-sm text-gray-400 hover:text-white border border-[#202020] px-3 rounded-md py-3"
-          >
-            Back to Accounts →
-          </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger className="cursor-pointer">
-              <Button size={"icon-lg"} className="cursor-pointer">
-                <MoreHorizontal size={27} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="space-y-1 p-2">
-              <DropdownMenuItem className="cursor-pointer">
-                Edit Account
-              </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-red-500 hover:text-red-500">
-                Delete Account
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </CardHeader>
-      <CardContent className="grid sm:grid-cols-2  gap-4 ">
-        <Card className="w-full bg-[#111111]  border border-[#202020] text-white">
-          <CardHeader className="flex justify-between items-center">
-            <CardTitle>Account Name</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xl">{data?.accountName}</p>
-          </CardContent>
-        </Card>
-        <Card className="w-full bg-[#111111]  border border-[#202020] text-white">
-          <CardHeader className="flex justify-between items-center">
-            <CardTitle>Account Balance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-lg">${data?.balance}</p>
-          </CardContent>
-        </Card>
-      </CardContent>
-    </Card>
+    <>
+      <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white ">
+        <CardHeader className="flex justify-between items-center ">
+          <CardTitle>Account Details</CardTitle>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/accounts"
+              className="text-sm text-gray-400 hover:text-white border border-[#202020] px-3 rounded-md py-3"
+            >
+              Back to Accounts →
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="cursor-pointer p-2 rounded-md hover:bg-[#1A1A1A] border border-[#202020]">
+                <MoreHorizontal size={20} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="space-y-1 p-2">
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onClick={() => setEditOpen(true)}
+                >
+                  Edit Account
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer text-red-500 hover:text-red-500"
+                  onClick={() => setDeleteOpen(true)}
+                >
+                  Delete Account
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </CardHeader>
+        <CardContent className="grid sm:grid-cols-2  gap-4 ">
+          <Card className="w-full bg-[#111111]  border border-[#202020] text-white">
+            <CardHeader className="flex justify-between items-center">
+              <CardTitle>Account Name</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-xl">{data?.accountName}</p>
+            </CardContent>
+          </Card>
+          <Card className="w-full bg-[#111111]  border border-[#202020] text-white">
+            <CardHeader className="flex justify-between items-center">
+              <CardTitle>Account Balance</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-lg">${data?.balance}</p>
+            </CardContent>
+          </Card>
+        </CardContent>
+      </Card>
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Account</DialogTitle>
+          </DialogHeader>
+          <UpdateAccountForm
+            close={() => setEditOpen(false)}
+            id={id}
+            data={data}
+          />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Account</DialogTitle>
+            <DialogDescription>
+              This action cannot be undone. All transactions in this account
+              will also be affected.
+            </DialogDescription>
+          </DialogHeader>
+          <DeleteAccountForm id={id} close={() => setDeleteOpen(false)} />
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
