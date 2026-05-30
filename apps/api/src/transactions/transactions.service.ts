@@ -31,12 +31,43 @@ export class TransactionsService {
     };
   }
 
-  async getAllTransactions(userId: string) {
-    const transactions = await this.prisma.transaction.findMany({
-      where: { account: { userId: userId } },
-    });
+  async getAllTransactions(
+    userId: string,
+    page: number = 1,
+    limit: number = 20,
+    accountId?: string,
+    transactionType?: 'INCOME' | 'EXPENSE',
+    category?: string,
+    search?: string,
+  ) {
+    const skip = (page - 1) * limit;
+    const where = {
+      account: { userId },
+      ...(accountId && { accountId }),
+      ...(transactionType && { transactionType }),
+      ...(category && { category }),
+      ...(search && {
+        description: { contains: search, mode: 'insensitive' as const },
+      }),
+    };
 
-    return { transactions };
+    const [transactions, total] = await Promise.all([
+      this.prisma.transaction.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.transaction.count({ where }),
+    ]);
+
+    return {
+      transactions,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
   }
   async getTransactionsByAccount(userId: string, accountId: string) {
     const transactions = await this.prisma.transaction.findMany({

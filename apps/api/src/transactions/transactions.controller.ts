@@ -1,6 +1,14 @@
-import { Controller, Request, Body, Param, Post, Get } from '@nestjs/common';
+import {
+  Controller,
+  Request,
+  Body,
+  Param,
+  Post,
+  Get,
+  Query,
+} from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { UseGuards } from '@nestjs/common';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
@@ -25,9 +33,35 @@ export class TransactionsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiQuery({ name: 'page', required: false, type: String, example: '1' })
+  @ApiQuery({ name: 'limit', required: false, type: String, example: '20' })
+  @ApiQuery({ name: 'accountId', required: false, type: String })
+  @ApiQuery({
+    name: 'transactionType',
+    required: false,
+    enum: ['INCOME', 'EXPENSE'],
+  })
+  @ApiQuery({ name: 'category', required: false, type: String })
+  @ApiQuery({ name: 'search', required: false, type: String })
   @Get('/transactions')
-  async getAllTransactions(@Request() req: RequestWithUser) {
-    return this.transactionsservice.getAllTransactions(req.user.userId);
+  async getAllTransactions(
+    @Request() req: RequestWithUser,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('accountId') accountId?: string,
+    @Query('transactionType') transactionType?: 'INCOME' | 'EXPENSE',
+    @Query('category') category?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.transactionsservice.getAllTransactions(
+      req.user.userId,
+      parseInt(page ?? '1'),
+      parseInt(limit ?? '20'),
+      accountId,
+      transactionType,
+      category,
+      search,
+    );
   }
 
   @ApiBearerAuth()
