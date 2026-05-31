@@ -66,14 +66,17 @@ export class TransactionsController {
 
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
+  @ApiQuery({ name: 'limit', required: false, type: String, example: '20' })
   @Get('/accounts/:accountId/transactions')
   async getAccountTransactions(
     @Request() req: RequestWithUser,
     @Param('accountId') accountId: string,
+    @Query('limit') limit?: string,
   ) {
     return this.transactionsservice.getTransactionsByAccount(
       req.user.userId,
       accountId,
+      parseInt(limit ?? '20'),
     );
   }
 

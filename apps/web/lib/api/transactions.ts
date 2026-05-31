@@ -18,7 +18,23 @@ export const createTransaction = async (
   return data;
 };
 
-export const getAllTransactions = async () => {
+export const getAllTransactions = async (params?: {
+  page?: number;
+  limit?: number;
+  accountId?: string;
+  transactionType?: "INCOME" | "EXPENSE";
+  category?: string;
+  search?: string;
+}) => {
+  const query = new URLSearchParams();
+  if (params?.page) query.append("page", params.page.toString());
+  if (params?.limit) query.append("limit", params.limit.toString());
+  if (params?.accountId) query.append("accountId", params.accountId);
+  if (params?.transactionType)
+    query.append("transactionType", params.transactionType);
+  if (params?.category) query.append("category", params.category);
+  if (params?.search) query.append("search", params.search);
+
   const result = await api.get<{
     transactions: {
       id: string;
@@ -29,13 +45,22 @@ export const getAllTransactions = async () => {
       category: string;
       createdAt: string;
     }[];
-  }>(`/transactions`);
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }>(`/transactions?${query.toString()}`);
 
   const data = result.data;
-  return data.transactions;
+  return data;
 };
 
-export const getAccountTransactions = async (accountId: string) => {
+export const getAccountTransactions = async (
+  accountId: string,
+  params?: { limit?: number },
+) => {
+  const query = new URLSearchParams();
+  if (params?.limit) query.append("limit", params.limit.toString());
   const result = await api.get<{
     transactions: {
       id: string;
@@ -46,7 +71,7 @@ export const getAccountTransactions = async (accountId: string) => {
       category: string;
       createdAt: string;
     }[];
-  }>(`accounts/${accountId}/transactions`);
+  }>(`accounts/${accountId}/transactions?${query.toString()}`);
   return result.data.transactions;
 };
 

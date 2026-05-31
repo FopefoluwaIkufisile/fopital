@@ -147,12 +147,13 @@ export class AnalyticsService {
 
     for (let i = 5; i >= 0; i--) {
       const date = new Date();
+      date.setDate(1);
       date.setMonth(date.getMonth() - i);
       const month = date.getMonth() + 1;
       const year = date.getFullYear();
 
       const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 0, 23, 59, 59);
+      const endDate = new Date(year, month, 1);
 
       const expenses = await this.prisma.transaction.aggregate({
         where: {
@@ -184,12 +185,13 @@ export class AnalyticsService {
 
     for (let i = 5; i >= 0; i--) {
       const date = new Date();
+      date.setDate(1);
       date.setMonth(date.getMonth() - i);
       const month = date.getMonth() + 1;
       const year = date.getFullYear();
 
       const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 0, 23, 59, 59);
+      const endDate = new Date(year, month, 1);
 
       const expenses = await this.prisma.transaction.aggregate({
         where: {

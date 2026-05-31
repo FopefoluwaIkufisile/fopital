@@ -69,9 +69,15 @@ export class TransactionsService {
       totalPages: Math.ceil(total / limit),
     };
   }
-  async getTransactionsByAccount(userId: string, accountId: string) {
+  async getTransactionsByAccount(
+    userId: string,
+    accountId: string,
+    limit: number = 20,
+  ) {
     const transactions = await this.prisma.transaction.findMany({
       where: { account: { userId: userId }, accountId },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
     });
 
     return { transactions };

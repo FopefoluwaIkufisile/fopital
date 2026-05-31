@@ -16,8 +16,8 @@ function RecentTransactions({ accountId }: { accountId?: string }) {
   const { accessToken, isInitialized } = useAuth();
 
   const queryFn = accountId
-    ? () => getAccountTransactions(accountId)
-    : () => getAllTransactions();
+    ? () => getAccountTransactions(accountId, { limit: 5 })
+    : () => getAllTransactions({ limit: 7 }).then((res) => res.transactions);
   const { data, isLoading, error } = useQuery({
     queryKey: accountId
       ? ["recent-transactions", accountId]
@@ -25,13 +25,7 @@ function RecentTransactions({ accountId }: { accountId?: string }) {
     queryFn,
     enabled: isInitialized && !!accessToken,
   });
-  const chartData = data
-    ?.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
 
-    .slice(0, 7);
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader>
@@ -56,7 +50,7 @@ function RecentTransactions({ accountId }: { accountId?: string }) {
         <div className=" divide-y divide-[#1A1A1A]">
           {error ? (
             <ErrorText error={error.message} />
-          ) : chartData?.length === 0 ? (
+          ) : data?.length === 0 ? (
             <Empty>
               <EmptyHeader>
                 <EmptyTitle className="text-lg">
@@ -65,7 +59,7 @@ function RecentTransactions({ accountId }: { accountId?: string }) {
               </EmptyHeader>
             </Empty>
           ) : (
-            chartData?.map((transaction) => (
+            data?.map((transaction) => (
               <TransactionRow
                 transaction={transaction}
                 key={transaction.id}
