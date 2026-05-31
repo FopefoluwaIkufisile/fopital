@@ -20,9 +20,13 @@ import {
 export function DataTable<TData>({
   data,
   columns,
+  onRowClick,
+  emptyMessage = "No results",
 }: {
   data: TData[];
   columns: ColumnDef<TData>[];
+  onRowClick: (row: TData) => void;
+  emptyMessage?: string;
 }) {
   const table = useReactTable({
     data: data,
@@ -58,7 +62,7 @@ export function DataTable<TData>({
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows?.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow key={row.id} onClick={() => onRowClick?.(row.original)}>
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
@@ -75,7 +79,7 @@ export function DataTable<TData>({
                 colSpan={columns.length}
                 className="h-24 text-center cursor-pointer"
               >
-                No results
+               {emptyMessage}
               </TableCell>
             </TableRow>
           )}

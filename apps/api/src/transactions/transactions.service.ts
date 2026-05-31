@@ -4,6 +4,9 @@ import { CreateTransactionDto } from './dto/createtransaction.dto';
 
 @Injectable()
 export class TransactionsService {
+  getCategories(userId: string) {
+    throw new Error('Method not implemented.');
+  }
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, accountId: string, dto: CreateTransactionDto) {
@@ -39,6 +42,8 @@ export class TransactionsService {
     transactionType?: 'INCOME' | 'EXPENSE',
     category?: string,
     search?: string,
+    startDate?: string,
+    endDate?: string,
   ) {
     const skip = (page - 1) * limit;
     const where = {
@@ -48,6 +53,12 @@ export class TransactionsService {
       ...(category && { category }),
       ...(search && {
         description: { contains: search, mode: 'insensitive' as const },
+      }),
+      ...((startDate || endDate) && {
+        createdAt: {
+          ...(startDate && { gte: new Date(startDate) }),
+          ...(endDate && { lte: new Date(endDate) }),
+        },
       }),
     };
 
@@ -93,5 +104,19 @@ export class TransactionsService {
     }
 
     return { transaction };
+  }
+
+  async getTransactionCategories(userId: string) {
+    const categories = await this.prisma.transaction.findMany({
+      where: { account: { userId } },
+      select: { category: true },
+      distinct: ['category'],
+    });
+
+    return {
+      categories: categories
+        .map((category) => category.category)
+        .filter(Boolean),
+    };
   }
 }

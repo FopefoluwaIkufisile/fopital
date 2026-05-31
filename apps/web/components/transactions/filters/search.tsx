@@ -1,4 +1,4 @@
-import { Input } from "../ui/input";
+import { Input } from "../../ui/input";
 import { useState, useEffect } from "react";
 import { useDebounce } from "use-debounce";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
@@ -22,6 +22,10 @@ export function SearchFilter() {
     params.set("page", "1");
     router.push(`${pathname}?${params.toString()}`);
   }, [debouncedValue]);
+
+  useEffect(() => {
+    setValue(searchParam.get("search") ?? "");
+  }, [searchParam]);
   return (
     <Input
       value={value}

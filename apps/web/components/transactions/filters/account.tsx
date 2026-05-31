@@ -16,7 +16,6 @@ export function Accounts() {
   const searchParam = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const params = new URLSearchParams(searchParam.toString());
 
   const { isInitialized, accessToken } = useAuth();
   const { data } = useQuery({
@@ -26,6 +25,7 @@ export function Accounts() {
   });
 
   const changeType = (value: string) => {
+    const params = new URLSearchParams(searchParam.toString());
     if (value === "all") {
       params.delete("accountId");
     } else {
@@ -37,7 +37,7 @@ export function Accounts() {
   return (
     <Select
       onValueChange={changeType}
-      defaultValue={searchParam.get("accountId") ?? "all"}
+      value={searchParam.get("accountId") ?? "all"}
     >
       <SelectTrigger className="w-45">
         <SelectValue placeholder="All Accounts"></SelectValue>

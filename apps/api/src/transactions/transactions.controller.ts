@@ -12,6 +12,7 @@ import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { UseGuards } from '@nestjs/common';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
+import { Throttle } from '@nestjs/throttler';
 
 interface RequestWithUser {
   user: { userId: string; email: string };
@@ -31,6 +32,7 @@ export class TransactionsController {
     return this.transactionsservice.create(req.user.userId, accountId, body);
   }
 
+  @Throttle({ default: { limit: 50, ttl: 60000 } })
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @ApiQuery({ name: 'page', required: false, type: String, example: '1' })
@@ -43,6 +45,8 @@ export class TransactionsController {
   })
   @ApiQuery({ name: 'category', required: false, type: String })
   @ApiQuery({ name: 'search', required: false, type: String })
+  @ApiQuery({ name: 'startDate', required: false, type: String })
+  @ApiQuery({ name: 'endDate', required: false, type: String })
   @Get('/transactions')
   async getAllTransactions(
     @Request() req: RequestWithUser,
@@ -52,6 +56,8 @@ export class TransactionsController {
     @Query('transactionType') transactionType?: 'INCOME' | 'EXPENSE',
     @Query('category') category?: string,
     @Query('search') search?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ) {
     return this.transactionsservice.getAllTransactions(
       req.user.userId,
@@ -61,6 +67,8 @@ export class TransactionsController {
       transactionType,
       category,
       search,
+      startDate,
+      endDate,
     );
   }
 
@@ -88,5 +96,12 @@ export class TransactionsController {
     @Param('id') id: string,
   ) {
     return this.transactionsservice.getTransaction(req.user.userId, id);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/transaction/categories')
+  async getCategories(@Request() req: RequestWithUser) {
+    return this.transactionsservice.getTransactionCategories(req.user.userId);
   }
 }

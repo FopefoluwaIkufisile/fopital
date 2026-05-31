@@ -25,6 +25,8 @@ export const getAllTransactions = async (params?: {
   transactionType?: "INCOME" | "EXPENSE";
   category?: string;
   search?: string;
+  startDate?: string;
+  endDate?: string;
 }) => {
   const query = new URLSearchParams();
   if (params?.page) query.append("page", params.page.toString());
@@ -34,6 +36,8 @@ export const getAllTransactions = async (params?: {
     query.append("transactionType", params.transactionType);
   if (params?.category) query.append("category", params.category);
   if (params?.search) query.append("search", params.search);
+  if (params?.startDate) query.append("startDate", params.startDate);
+  if (params?.endDate) query.append("endDate", params.endDate);
 
   const result = await api.get<{
     transactions: {
@@ -90,4 +94,11 @@ export const getTransaction = async (id: string) => {
 
   const data = result.data;
   return data.transaction;
+};
+
+export const getCategories = async () => {
+  const result = await api.get<{ categories: string[] }>(
+    "/transaction/categories",
+  );
+  return result.data.categories;
 };

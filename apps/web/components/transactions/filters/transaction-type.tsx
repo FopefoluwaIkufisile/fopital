@@ -13,9 +13,9 @@ export function TransactionType() {
   const searchParam = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const params = new URLSearchParams(searchParam.toString());
 
   const changeType = (value: string) => {
+    const params = new URLSearchParams(searchParam.toString());
     if (value === "all") {
       params.delete("type");
     } else {
@@ -27,7 +27,7 @@ export function TransactionType() {
   return (
     <Select
       onValueChange={changeType}
-      defaultValue={searchParam.get("type") ?? "all"}
+      value={searchParam.get("type") ?? "all"}
     >
       <SelectTrigger className="w-45">
         <SelectValue placeholder="All Types"></SelectValue>

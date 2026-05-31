@@ -82,7 +82,7 @@ export function AppSidebar() {
               </Avatar>
             </div>
             <div className="w-full group-data-[collapsible=icon]:hidden">
-              <p>{user?.firstname}</p>
+              <p>{user?.firstname || user?.username}</p>
               <p>{user?.email}</p>
             </div>
           </div>

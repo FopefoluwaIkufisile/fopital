@@ -7,13 +7,32 @@ import { getAllTransactions } from "@/lib/api/transactions";
 import { DataTable } from "@/components/transactions/data-table";
 import { columns } from "@/components/transactions/columns";
 import { PaginationComponent } from "@/components/transactions/pagination";
-import { SearchFilter } from "@/components/transactions/search";
+import { SearchFilter } from "@/components/transactions/filters/search";
 import { TransactionType } from "@/components/transactions/filters/transaction-type";
 import { Accounts } from "@/components/transactions/filters/account";
+import { Category } from "@/components/transactions/filters/category";
+import { DateRange } from "@/components/transactions/filters/date-range";
+import { ClearAllFilters } from "@/components/transactions/filters/clear-all";
+import { ActiveFilters } from "@/components/transactions/filters/active-filters";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { Transaction } from "@/lib/types";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { getAccount } from "@/lib/api/accounts";
 
 export default function TransactionsPage() {
   const searchParams = useSearchParams();
   const { accessToken, isInitialized } = useAuth();
+  const [exporting, setExporting] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<Transaction | null>(null);
 
   const rawPage = parseInt(searchParams.get("page") ?? "1");
   const page = isNaN(rawPage) || rawPage < 1 ? 1 : rawPage;
@@ -22,6 +41,14 @@ export default function TransactionsPage() {
     (searchParams.get("type") as "INCOME" | "EXPENSE" | null) ?? undefined;
   const accountId = searchParams.get("accountId") ?? undefined;
   const category = searchParams.get("category") ?? undefined;
+  const startDate = searchParams.get("startDate") ?? undefined;
+  const endDate = searchParams.get("endDate") ?? undefined;
+
+  const { data: accounts } = useQuery({
+    queryKey: ["account", selectedTransaction?.accountId],
+    queryFn: () => getAccount(selectedTransaction!.accountId),
+    enabled: isInitialized && !!accessToken && !!selectedTransaction,
+  });
 
   const { data, isLoading, error } = useQuery({
     queryKey: [
@@ -31,6 +58,8 @@ export default function TransactionsPage() {
       transactionType,
       accountId,
       category,
+      startDate,
+      endDate,
     ],
     queryFn: () =>
       getAllTransactions({
@@ -39,27 +68,173 @@ export default function TransactionsPage() {
         transactionType,
         accountId,
         category,
+        startDate,
+        endDate,
         limit: 20,
       }),
     enabled: isInitialized && !!accessToken,
   });
 
-  return (
-    <div className="space-y-5">
-      <p className="text-xl">Transactions</p>
-      <div className="space-y-4">
-        <div className="flex gap-4 items-center">
-          <SearchFilter />
-          <TransactionType />
-          <Accounts/>
-        </div>
+  const exportCSV = async () => {
+    const allData = await getAllTransactions({
+      page: 1,
+      limit: 9999,
+      search,
+      transactionType,
+      accountId,
+      category,
+      startDate,
+      endDate,
+    });
+    try {
+      setExporting(true);
+      const headers = ["Description", "Amount", "Type", "Category", "Date"];
+      const rows = allData.transactions.map((t) => [
+        t.description,
+        t.amount,
+        t.transactionType,
+        t.category,
+        new Date(t.createdAt).toLocaleDateString("en-CA"),
+      ]);
 
-        <DataTable data={data?.transactions ?? []} columns={columns} />
-        <PaginationComponent
-          currentPage={data?.page ?? 1}
-          totalPages={data?.totalPages ?? 1}
-        />
+      const csv = [headers, ...(rows ?? [])]
+        .map((row) => row.join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "transactions.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const emptyMessage =
+    search || transactionType || accountId || category || startDate
+      ? "No transactions match your current filters"
+      : "No transactions yet";
+
+  return (
+    <>
+      <div className="space-y-5">
+        <p className="text-xl">Transactions</p>
+        <div className="space-y-4">
+          <div className="flex gap-4 items-center">
+            <SearchFilter />
+            <DateRange />
+            <TransactionType />
+            <Accounts />
+            <Category />
+            <ClearAllFilters />
+            <Button
+              className="cursor-pointer border border-white bg-transparent"
+              onClick={() => exportCSV()}
+              disabled={exporting}
+            >
+              {exporting ? "Exporting..." : "Export CSV"}
+            </Button>
+          </div>
+          <ActiveFilters />
+
+          <DataTable
+            data={data?.transactions ?? []}
+            columns={columns}
+            onRowClick={(transaction) => setSelectedTransaction(transaction)}
+            emptyMessage={emptyMessage}
+          />
+          <PaginationComponent
+            currentPage={data?.page ?? 1}
+            totalPages={data?.totalPages ?? 1}
+          />
+        </div>
       </div>
-    </div>
+      <Sheet
+        open={!!selectedTransaction}
+        onOpenChange={(open) => !open && setSelectedTransaction(null)}
+      >
+        <SheetContent className="text-white">
+          <SheetHeader className="border-b">
+            <SheetTitle className="text-white">Transaction Details</SheetTitle>
+          </SheetHeader>
+          <div className="p-6 space-y-5 border-b">
+            <Badge
+              className={cn(
+                selectedTransaction?.transactionType === "INCOME"
+                  ? "bg-green-900 text-green-400"
+                  : "bg-red-900 text-red-400",
+                "h-7",
+              )}
+            >
+              {selectedTransaction?.transactionType}
+            </Badge>
+            <p className="text-2xl">{selectedTransaction?.description}</p>
+            <p>
+              <span
+                className={
+                  selectedTransaction?.transactionType === "INCOME"
+                    ? "text-green-400"
+                    : "text-red-400"
+                }
+              >
+                {selectedTransaction?.transactionType === "INCOME" ? "+" : "-"}$
+                {selectedTransaction &&
+                  parseFloat(selectedTransaction?.amount).toLocaleString(
+                    "en-CA",
+                    {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    },
+                  )}
+              </span>
+            </p>
+          </div>
+          <div className="p-6 space-y-5 border-b">
+            <div className="w-full flex justify-between items-center">
+              <p className="text-lg">Category</p>
+              <p className="text-lg">{selectedTransaction?.category}</p>
+            </div>
+            <div className="w-full flex justify-between items-center">
+              <p className="text-lg">Account</p>
+              <p className="text-lg">{accounts?.accountName}</p>
+            </div>
+            <div className="w-full flex justify-between items-center">
+              <p className="text-lg">Date</p>
+              <p className="text-lg">
+                {selectedTransaction &&
+                  new Date(selectedTransaction?.createdAt).toLocaleString(
+                    "en-CA",
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    },
+                  )}
+              </p>
+            </div>
+            <div className="w-full flex justify-between items-center">
+              <p className="text-lg">Time</p>
+              <p className="text-lg">
+                {selectedTransaction &&
+                  new Date(selectedTransaction?.createdAt).toLocaleString(
+                    "en-CA",
+                    {
+                      hour: "numeric",
+                      minute: "2-digit",
+                      hour12: true,
+                    },
+                  )}
+              </p>
+            </div>
+          </div>
+          <div className="p-6 space-y-5 border-b">
+            <p className="text-lg"> Transaction Id</p>
+            <p className="text-lg">{selectedTransaction?.id}</p>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }
