@@ -1,22 +1,8 @@
 "use client";
 
 import { Accounts } from "@/components/analytics/filters/account";
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/context/auth-context";
-import { getPastMonthsIncomeAndExpense } from "@/lib/api/analytics";
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  Legend,
-} from "recharts";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorText } from "@/components/ui/error-text";
 import IncomeAndExpenses from "@/components/analytics/income-and-expenses";
 import SpendingByCategory from "@/components/charts/spending-by-category";
 import MonthlySpending from "@/components/charts/monthly-spending";
