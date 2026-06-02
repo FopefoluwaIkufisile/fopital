@@ -236,4 +236,50 @@ export class AnalyticsService {
 
     return { results };
   }
+
+  async getPastMonthsIncomeAndExpense(userId: string, accountId?: string) {
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    const transactions = await this.prisma.transaction.findMany({
+      where: {
+        account: { userId },
+        createdAt: { gte: sixMonthsAgo },
+        ...(accountId && { accountId }),
+      },
+      select: {
+        amount: true,
+        transactionType: true,
+        createdAt: true,
+      },
+    });
+
+    const monthlyMap = new Map<
+      string,
+      { month: number; year: number; income: number; expense: number }
+    >();
+
+    transactions.forEach((transaction) => {
+      const month = transaction.createdAt.getMonth() + 1;
+      const year = transaction.createdAt.getFullYear();
+
+      const key = `${year}-${month}`;
+
+      if (!monthlyMap.has(key)) {
+        monthlyMap.set(key, { month, year, income: 0, expense: 0 });
+      }
+
+      const entry = monthlyMap.get(key)!;
+
+      if (transaction.transactionType === 'INCOME') {
+        entry.income += Number(transaction.amount);
+      } else {
+        entry.expense += Number(transaction.amount);
+      }
+    });
+
+    return Array.from(monthlyMap.values()).sort((a, b) =>
+      a.year !== b.year ? a.year - b.year : a.month - b.month,
+    );
+  }
 }

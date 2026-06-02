@@ -7,13 +7,15 @@ import {
   Param,
 } from '@nestjs/common';
 import { AnalyticsService } from './analytics.service';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { Throttle } from '@nestjs/throttler';
 
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
 }
 
+@Throttle({ default: { limit: 30, ttl: 60000 } })
 @Controller('analytics')
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
@@ -115,5 +117,19 @@ export class AnalyticsController {
   @Get('/budgetProgress')
   async getBudgetProgress(@Request() req: RequestWithUser) {
     return this.analyticsService.getBudgetProgress(req.user.userId);
+  }
+
+  @ApiQuery({ name: 'accountId', required: false, type: String })
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/pastMonthsIncomeAndExpense')
+  async getPastMonthsIncomeAndExpense(
+    @Request() req: RequestWithUser,
+    @Query('accountId') accountId?: string,
+  ) {
+    return this.analyticsService.getPastMonthsIncomeAndExpense(
+      req.user.userId,
+      accountId,
+    );
   }
 }

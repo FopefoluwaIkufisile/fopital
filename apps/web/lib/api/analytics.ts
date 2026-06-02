@@ -1,3 +1,4 @@
+import { da } from "date-fns/locale";
 import api from "../axios";
 
 type BudgetProgressRow = {
@@ -87,4 +88,23 @@ export const getBudgetProgress = async () => {
   const data = result.data;
 
   return data.results;
+};
+
+export const getPastMonthsIncomeAndExpense = async (params?: {
+  accountId?: string;
+}) => {
+  const query = new URLSearchParams();
+  if (params?.accountId) query.append("accountId", params.accountId);
+  const result = await api.get<
+    {
+      month: number;
+      year: number;
+      income: number;
+      expense: number;
+    }[]
+  >(`analytics/pastMonthsIncomeAndExpense?${query.toString()}`);
+
+  const data = result.data;
+
+  return data;
 };

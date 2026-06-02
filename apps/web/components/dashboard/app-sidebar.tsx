@@ -53,12 +53,13 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="space-y-1">
               {navItems.map((item) => (
-                <SidebarMenuItem key={item.title} className="px-3">
+                <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
                     tooltip={item.title}
                     isActive={pathName === item.url}
-                    size={"lg"}
+                    className="h-12 group-data-[collapsible=icon]:h-8 data-[active=true]:bg-[#8b1515]! data-[active=true]:text-white!
+  "
                   >
                     <Link href={item.url}>
                       <item.icon />
@@ -75,7 +76,7 @@ export function AppSidebar() {
         <div className="flex flex-col gap-2">
           <div className=" flex items-center gap-2 text-white">
             <div className="px-2">
-              <Avatar className="">
+              <Avatar className="h-8">
                 <AvatarFallback>
                   {user?.email.charAt(0).toUpperCase()}
                 </AvatarFallback>

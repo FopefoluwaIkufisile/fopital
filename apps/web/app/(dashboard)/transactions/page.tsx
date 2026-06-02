@@ -26,6 +26,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { getAccount } from "@/lib/api/accounts";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function TransactionsPage() {
   const searchParams = useSearchParams();
@@ -118,11 +125,11 @@ export default function TransactionsPage() {
       : "No transactions yet";
 
   return (
-    <>
-      <div className="space-y-5">
-        <p className="text-xl">Transactions</p>
-        <div className="space-y-4">
-          <div className="flex gap-4 items-center">
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
+      <CardHeader className="space-y-5">
+        <CardTitle>Transactions</CardTitle>
+        <CardDescription>
+          <div className="flex gap-4 items-center text-white">
             <SearchFilter />
             <DateRange />
             <TransactionType />
@@ -137,20 +144,27 @@ export default function TransactionsPage() {
               {exporting ? "Exporting..." : "Export CSV"}
             </Button>
           </div>
-          <ActiveFilters />
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-5">
+          <div className="space-y-4">
+            <ActiveFilters />
 
-          <DataTable
-            data={data?.transactions ?? []}
-            columns={columns}
-            onRowClick={(transaction) => setSelectedTransaction(transaction)}
-            emptyMessage={emptyMessage}
-          />
-          <PaginationComponent
-            currentPage={data?.page ?? 1}
-            totalPages={data?.totalPages ?? 1}
-          />
+            <DataTable
+              data={data?.transactions ?? []}
+              columns={columns}
+              onRowClick={(transaction) => setSelectedTransaction(transaction)}
+              emptyMessage={emptyMessage}
+            />
+            <PaginationComponent
+              currentPage={data?.page ?? 1}
+              totalPages={data?.totalPages ?? 1}
+            />
+          </div>
         </div>
-      </div>
+      </CardContent>
+
       <Sheet
         open={!!selectedTransaction}
         onOpenChange={(open) => !open && setSelectedTransaction(null)}
@@ -235,6 +249,6 @@ export default function TransactionsPage() {
           </div>
         </SheetContent>
       </Sheet>
-    </>
+    </Card>
   );
 }
