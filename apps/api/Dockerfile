@@ -15,6 +15,10 @@ COPY apps/api ./apps/api
 RUN pnpm --filter api prisma:generate
 RUN pnpm --filter api build
 
+ENV NODE_PATH=/app/node_modules
+
+WORKDIR /app/apps/api
+
 EXPOSE 3001
 
-CMD ["sh", "-c", "sleep 1 && node dist/src/main"]
+CMD ["node", "dist/src/main"]
