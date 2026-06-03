@@ -19,4 +19,4 @@ WORKDIR /app/apps/api
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "ls -la /app/apps/api/dist/ && node dist/main"]
+CMD ["sh", "-c", "node dist/src/main"]
