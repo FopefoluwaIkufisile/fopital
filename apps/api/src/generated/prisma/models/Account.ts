@@ -40,6 +40,8 @@ export type AccountMinAggregateOutputType = {
   balance: runtime.Decimal | null
   userId: string | null
   createdAt: Date | null
+  plaidAccessToken: string | null
+  plaidItemId: string | null
 }
 
 export type AccountMaxAggregateOutputType = {
@@ -48,6 +50,8 @@ export type AccountMaxAggregateOutputType = {
   balance: runtime.Decimal | null
   userId: string | null
   createdAt: Date | null
+  plaidAccessToken: string | null
+  plaidItemId: string | null
 }
 
 export type AccountCountAggregateOutputType = {
@@ -56,6 +60,8 @@ export type AccountCountAggregateOutputType = {
   balance: number
   userId: number
   createdAt: number
+  plaidAccessToken: number
+  plaidItemId: number
   _all: number
 }
 
@@ -74,6 +80,8 @@ export type AccountMinAggregateInputType = {
   balance?: true
   userId?: true
   createdAt?: true
+  plaidAccessToken?: true
+  plaidItemId?: true
 }
 
 export type AccountMaxAggregateInputType = {
@@ -82,6 +90,8 @@ export type AccountMaxAggregateInputType = {
   balance?: true
   userId?: true
   createdAt?: true
+  plaidAccessToken?: true
+  plaidItemId?: true
 }
 
 export type AccountCountAggregateInputType = {
@@ -90,6 +100,8 @@ export type AccountCountAggregateInputType = {
   balance?: true
   userId?: true
   createdAt?: true
+  plaidAccessToken?: true
+  plaidItemId?: true
   _all?: true
 }
 
@@ -185,6 +197,8 @@ export type AccountGroupByOutputType = {
   balance: runtime.Decimal
   userId: string
   createdAt: Date
+  plaidAccessToken: string | null
+  plaidItemId: string | null
   _count: AccountCountAggregateOutputType | null
   _avg: AccountAvgAggregateOutputType | null
   _sum: AccountSumAggregateOutputType | null
@@ -216,6 +230,8 @@ export type AccountWhereInput = {
   balance?: Prisma.DecimalFilter<"Account"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFilter<"Account"> | string
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
+  plaidAccessToken?: Prisma.StringNullableFilter<"Account"> | string | null
+  plaidItemId?: Prisma.StringNullableFilter<"Account"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   savingsgoals?: Prisma.SavingsGoalListRelationFilter
@@ -227,6 +243,8 @@ export type AccountOrderByWithRelationInput = {
   balance?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  plaidAccessToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  plaidItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   savingsgoals?: Prisma.SavingsGoalOrderByRelationAggregateInput
@@ -242,6 +260,8 @@ export type AccountWhereUniqueInput = Prisma.AtLeast<{
   balance?: Prisma.DecimalFilter<"Account"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFilter<"Account"> | string
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
+  plaidAccessToken?: Prisma.StringNullableFilter<"Account"> | string | null
+  plaidItemId?: Prisma.StringNullableFilter<"Account"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   transactions?: Prisma.TransactionListRelationFilter
   savingsgoals?: Prisma.SavingsGoalListRelationFilter
@@ -253,6 +273,8 @@ export type AccountOrderByWithAggregationInput = {
   balance?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  plaidAccessToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  plaidItemId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AccountCountOrderByAggregateInput
   _avg?: Prisma.AccountAvgOrderByAggregateInput
   _max?: Prisma.AccountMaxOrderByAggregateInput
@@ -269,6 +291,8 @@ export type AccountScalarWhereWithAggregatesInput = {
   balance?: Prisma.DecimalWithAggregatesFilter<"Account"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringWithAggregatesFilter<"Account"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Account"> | Date | string
+  plaidAccessToken?: Prisma.StringNullableWithAggregatesFilter<"Account"> | string | null
+  plaidItemId?: Prisma.StringNullableWithAggregatesFilter<"Account"> | string | null
 }
 
 export type AccountCreateInput = {
@@ -276,6 +300,8 @@ export type AccountCreateInput = {
   accountName: string
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   user: Prisma.UserCreateNestedOneWithoutAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   savingsgoals?: Prisma.SavingsGoalCreateNestedManyWithoutAccountInput
@@ -287,6 +313,8 @@ export type AccountUncheckedCreateInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId: string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
   savingsgoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutAccountInput
 }
@@ -296,6 +324,8 @@ export type AccountUpdateInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   savingsgoals?: Prisma.SavingsGoalUpdateManyWithoutAccountNestedInput
@@ -307,6 +337,8 @@ export type AccountUncheckedUpdateInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
   savingsgoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutAccountNestedInput
 }
@@ -317,6 +349,8 @@ export type AccountCreateManyInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId: string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
 }
 
 export type AccountUpdateManyMutationInput = {
@@ -324,6 +358,8 @@ export type AccountUpdateManyMutationInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AccountUncheckedUpdateManyInput = {
@@ -332,6 +368,8 @@ export type AccountUncheckedUpdateManyInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AccountListRelationFilter = {
@@ -355,6 +393,8 @@ export type AccountCountOrderByAggregateInput = {
   balance?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  plaidAccessToken?: Prisma.SortOrder
+  plaidItemId?: Prisma.SortOrder
 }
 
 export type AccountAvgOrderByAggregateInput = {
@@ -367,6 +407,8 @@ export type AccountMaxOrderByAggregateInput = {
   balance?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  plaidAccessToken?: Prisma.SortOrder
+  plaidItemId?: Prisma.SortOrder
 }
 
 export type AccountMinOrderByAggregateInput = {
@@ -375,6 +417,8 @@ export type AccountMinOrderByAggregateInput = {
   balance?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  plaidAccessToken?: Prisma.SortOrder
+  plaidItemId?: Prisma.SortOrder
 }
 
 export type AccountSumOrderByAggregateInput = {
@@ -441,6 +485,10 @@ export type DecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type AccountCreateNestedOneWithoutTransactionsInput = {
   create?: Prisma.XOR<Prisma.AccountCreateWithoutTransactionsInput, Prisma.AccountUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.AccountCreateOrConnectWithoutTransactionsInput
@@ -476,6 +524,8 @@ export type AccountCreateWithoutUserInput = {
   accountName: string
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
   savingsgoals?: Prisma.SavingsGoalCreateNestedManyWithoutAccountInput
 }
@@ -485,6 +535,8 @@ export type AccountUncheckedCreateWithoutUserInput = {
   accountName: string
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
   savingsgoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutAccountInput
 }
@@ -524,6 +576,8 @@ export type AccountScalarWhereInput = {
   balance?: Prisma.DecimalFilter<"Account"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFilter<"Account"> | string
   createdAt?: Prisma.DateTimeFilter<"Account"> | Date | string
+  plaidAccessToken?: Prisma.StringNullableFilter<"Account"> | string | null
+  plaidItemId?: Prisma.StringNullableFilter<"Account"> | string | null
 }
 
 export type AccountCreateWithoutTransactionsInput = {
@@ -531,6 +585,8 @@ export type AccountCreateWithoutTransactionsInput = {
   accountName: string
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   user: Prisma.UserCreateNestedOneWithoutAccountsInput
   savingsgoals?: Prisma.SavingsGoalCreateNestedManyWithoutAccountInput
 }
@@ -541,6 +597,8 @@ export type AccountUncheckedCreateWithoutTransactionsInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId: string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   savingsgoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutAccountInput
 }
 
@@ -565,6 +623,8 @@ export type AccountUpdateWithoutTransactionsInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAccountsNestedInput
   savingsgoals?: Prisma.SavingsGoalUpdateManyWithoutAccountNestedInput
 }
@@ -575,6 +635,8 @@ export type AccountUncheckedUpdateWithoutTransactionsInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   savingsgoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutAccountNestedInput
 }
 
@@ -583,6 +645,8 @@ export type AccountCreateWithoutSavingsgoalsInput = {
   accountName: string
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   user: Prisma.UserCreateNestedOneWithoutAccountsInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutAccountInput
 }
@@ -593,6 +657,8 @@ export type AccountUncheckedCreateWithoutSavingsgoalsInput = {
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   userId: string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutAccountInput
 }
 
@@ -617,6 +683,8 @@ export type AccountUpdateWithoutSavingsgoalsInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutAccountsNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
 }
@@ -627,6 +695,8 @@ export type AccountUncheckedUpdateWithoutSavingsgoalsInput = {
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
 }
 
@@ -635,6 +705,8 @@ export type AccountCreateManyUserInput = {
   accountName: string
   balance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
+  plaidAccessToken?: string | null
+  plaidItemId?: string | null
 }
 
 export type AccountUpdateWithoutUserInput = {
@@ -642,6 +714,8 @@ export type AccountUpdateWithoutUserInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactions?: Prisma.TransactionUpdateManyWithoutAccountNestedInput
   savingsgoals?: Prisma.SavingsGoalUpdateManyWithoutAccountNestedInput
 }
@@ -651,6 +725,8 @@ export type AccountUncheckedUpdateWithoutUserInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutAccountNestedInput
   savingsgoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutAccountNestedInput
 }
@@ -660,6 +736,8 @@ export type AccountUncheckedUpdateManyWithoutUserInput = {
   accountName?: Prisma.StringFieldUpdateOperationsInput | string
   balance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  plaidAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  plaidItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -708,6 +786,8 @@ export type AccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   balance?: boolean
   userId?: boolean
   createdAt?: boolean
+  plaidAccessToken?: boolean
+  plaidItemId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Account$transactionsArgs<ExtArgs>
   savingsgoals?: boolean | Prisma.Account$savingsgoalsArgs<ExtArgs>
@@ -720,6 +800,8 @@ export type AccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   balance?: boolean
   userId?: boolean
   createdAt?: boolean
+  plaidAccessToken?: boolean
+  plaidItemId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -729,6 +811,8 @@ export type AccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   balance?: boolean
   userId?: boolean
   createdAt?: boolean
+  plaidAccessToken?: boolean
+  plaidItemId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["account"]>
 
@@ -738,9 +822,11 @@ export type AccountSelectScalar = {
   balance?: boolean
   userId?: boolean
   createdAt?: boolean
+  plaidAccessToken?: boolean
+  plaidItemId?: boolean
 }
 
-export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "accountName" | "balance" | "userId" | "createdAt", ExtArgs["result"]["account"]>
+export type AccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "accountName" | "balance" | "userId" | "createdAt" | "plaidAccessToken" | "plaidItemId", ExtArgs["result"]["account"]>
 export type AccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.Account$transactionsArgs<ExtArgs>
@@ -767,6 +853,8 @@ export type $AccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     balance: runtime.Decimal
     userId: string
     createdAt: Date
+    plaidAccessToken: string | null
+    plaidItemId: string | null
   }, ExtArgs["result"]["account"]>
   composites: {}
 }
@@ -1198,6 +1286,8 @@ export interface AccountFieldRefs {
   readonly balance: Prisma.FieldRef<"Account", 'Decimal'>
   readonly userId: Prisma.FieldRef<"Account", 'String'>
   readonly createdAt: Prisma.FieldRef<"Account", 'DateTime'>
+  readonly plaidAccessToken: Prisma.FieldRef<"Account", 'String'>
+  readonly plaidItemId: Prisma.FieldRef<"Account", 'String'>
 }
     
 

@@ -18,13 +18,12 @@ import { UpdateSavingsGoalsDto } from './dto/updatesavingsgoals.dto';
 interface RequestWithUser {
   user: { userId: string; email: string };
 }
-
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('savings-goals')
 export class SavingsGoalsController {
   constructor(private readonly savingsgoalservice: SavingsGoalsService) {}
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Post()
   async createSavingsGoal(
     @Request() req: RequestWithUser,
@@ -32,8 +31,7 @@ export class SavingsGoalsController {
   ) {
     return this.savingsgoalservice.createSavingGoal(req.user.userId, body);
   }
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+
   @Post('/account/:accountId')
   async createSavingsGoalForAccount(
     @Request() req: RequestWithUser,
@@ -47,15 +45,11 @@ export class SavingsGoalsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get()
   async getAllSavingsGoals(@Request() req: RequestWithUser) {
     return this.savingsgoalservice.getAllSavingsGoalsForUser(req.user.userId);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/account/:accountId')
   async getAllSavingsGoalsPerAccount(
     @Request() req: RequestWithUser,
@@ -67,8 +61,6 @@ export class SavingsGoalsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getSavingGoal(
     @Request() req: RequestWithUser,
@@ -77,8 +69,6 @@ export class SavingsGoalsController {
     return this.savingsgoalservice.getSpecificSavingsGoal(req.user.userId, id);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async updateSavingsGoal(
     @Request() req: RequestWithUser,
@@ -92,8 +82,6 @@ export class SavingsGoalsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async deleteSavingsGoal(
     @Request() req: RequestWithUser,

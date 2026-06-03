@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   Configuration,
@@ -55,7 +55,57 @@ export class PlaidService {
         accountName,
         balance: 0,
         plaidAccessToken: accessToken,
+        plaidItemId: itemId,
       },
     });
+
+    return {
+      message: 'Bank Account connected successfully',
+      accountId: account.id,
+    };
+  }
+
+  async syncTransactions(userId: string, accountId: string) {
+    const account = await this.prisma.account.findFirst({
+      where: { userId, id: accountId },
+    });
+
+    if (!account?.plaidAccessToken) {
+      throw new UnauthorizedException('No plaid access token for this account');
+    }
+
+    const response = await this.plaidClient.transactionsSync({
+      access_token: account.plaidAccessToken as string,
+    });
+
+    const transactions = response.data.added;
+
+    for (const transaction of transactions) {
+      await this.prisma.transaction.upsert({
+        where: { id: transaction.transaction_id },
+        update: {},
+        create: {
+          id: transaction.transaction_id,
+          accountId,
+          amount: Math.abs(transaction.amount),
+          description: transaction.merchant_name,
+          transactionType: transaction.amount > 0 ? 'EXPENSE' : 'INCOME',
+          category:
+            transaction.personal_finance_category?.primary ?? 'Uncategorized',
+        },
+      });
+    }
+
+    const balanceResponse = await this.plaidClient.accountsBalanceGet({
+      access_token: account.plaidAccessToken as string,
+    });
+
+    const balance = balanceResponse.data.accounts[0]?.balances.current ?? 0;
+    await this.prisma.account.update({
+      where: { id: accountId },
+      data: { balance },
+    });
+
+    return { message: `Synced ${transactions.length} transactions` };
   }
 }

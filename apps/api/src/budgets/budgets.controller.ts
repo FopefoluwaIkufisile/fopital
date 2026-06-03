@@ -18,13 +18,12 @@ import { UpdateBudgetDto } from './dto/updatebudget.dto';
 interface RequestWithUser {
   user: { userId: string; email: string };
 }
-
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('budgets')
 export class BudgetsController {
   constructor(private readonly budgetsService: BudgetsService) {}
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Post()
   async createBudget(
     @Request() req: RequestWithUser,
@@ -33,22 +32,16 @@ export class BudgetsController {
     return this.budgetsService.createBudget(req.user.userId, body);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get()
   async getAllBudgets(@Request() req: RequestWithUser) {
     return this.budgetsService.getAllBudgets(req.user.userId);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getBudget(@Request() req: RequestWithUser, @Param('id') id: string) {
     return this.budgetsService.getSpecificBudget(req.user.userId, id);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async updateBudget(
     @Request() req: RequestWithUser,
@@ -58,8 +51,6 @@ export class BudgetsController {
     return this.budgetsService.updateSpecificBudget(req.user.userId, id, body);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async deleteBudget(@Request() req: RequestWithUser, @Param('id') id: string) {
     return this.budgetsService.deleteSpecificBudget(req.user.userId, id);

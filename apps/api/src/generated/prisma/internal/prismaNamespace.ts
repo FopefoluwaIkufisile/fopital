@@ -910,7 +910,9 @@ export const AccountScalarFieldEnum = {
   accountName: 'accountName',
   balance: 'balance',
   userId: 'userId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  plaidAccessToken: 'plaidAccessToken',
+  plaidItemId: 'plaidItemId'
 } as const
 
 export type AccountScalarFieldEnum = (typeof AccountScalarFieldEnum)[keyof typeof AccountScalarFieldEnum]

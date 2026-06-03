@@ -30,6 +30,11 @@ import * as Joi from 'joi';
         JWT_ACCESS_SECRET: Joi.string().required(),
         JWT_REFRESH_SECRET: Joi.string().required(),
         FRONTEND_URL: Joi.string().required(),
+        PLAID_CLIENT_ID: Joi.string().required(),
+        PLAID_SECRET: Joi.string().required(),
+        PLAID_ENV: Joi.string()
+          .valid('sandbox', 'development', 'production')
+          .default('sandbox'),
         PORT: Joi.number().default(3001),
       }),
     }),

@@ -14,21 +14,18 @@ import { Throttle } from '@nestjs/throttler';
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
 }
-
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Throttle({ default: { limit: 30, ttl: 60000 } })
 @Controller('analytics')
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/netWorth')
   async getNetWorth(@Request() req: RequestWithUser) {
     return this.analyticsService.getNetWorth(req.user.userId);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/incomeAndExpense')
   async getAllIncomeAndExpense(
     @Request() req: RequestWithUser,
@@ -42,8 +39,6 @@ export class AnalyticsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/account/:id/incomeAndExpense')
   async getAccountIncomeAndExpense(
     @Request() req: RequestWithUser,
@@ -60,8 +55,6 @@ export class AnalyticsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/spendingByCategory')
   async getSpendingByCategory(
     @Request() req: RequestWithUser,
@@ -75,8 +68,6 @@ export class AnalyticsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('account/:id/spendingByCategory')
   async getAccountSpendingByCategory(
     @Request() req: RequestWithUser,
@@ -92,15 +83,11 @@ export class AnalyticsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/monthlySpending')
   async getAllMonthlySpending(@Request() req: RequestWithUser) {
     return this.analyticsService.getMonthlySpendingOverTime(req.user.userId);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('account/:id/monthlySpending')
   async getAccountMonthlySpending(
     @Request() req: RequestWithUser,
@@ -112,16 +99,12 @@ export class AnalyticsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/budgetProgress')
   async getBudgetProgress(@Request() req: RequestWithUser) {
     return this.analyticsService.getBudgetProgress(req.user.userId);
   }
 
   @ApiQuery({ name: 'accountId', required: false, type: String })
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/pastMonthsIncomeAndExpense')
   async getPastMonthsIncomeAndExpense(
     @Request() req: RequestWithUser,

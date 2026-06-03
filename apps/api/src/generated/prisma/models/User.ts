@@ -263,9 +263,9 @@ export type UserScalarWhereWithAggregatesInput = {
 
 export type UserCreateInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -277,9 +277,9 @@ export type UserCreateInput = {
 
 export type UserUncheckedCreateInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -319,9 +319,9 @@ export type UserUncheckedUpdateInput = {
 
 export type UserCreateManyInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -448,9 +448,9 @@ export type UserUpdateOneRequiredWithoutRefreshTokenNestedInput = {
 
 export type UserCreateWithoutAccountsInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -461,9 +461,9 @@ export type UserCreateWithoutAccountsInput = {
 
 export type UserUncheckedCreateWithoutAccountsInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -516,9 +516,9 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
 
 export type UserCreateWithoutBudgetsInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -529,9 +529,9 @@ export type UserCreateWithoutBudgetsInput = {
 
 export type UserUncheckedCreateWithoutBudgetsInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -584,9 +584,9 @@ export type UserUncheckedUpdateWithoutBudgetsInput = {
 
 export type UserCreateWithoutSavingsGoalsInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -597,9 +597,9 @@ export type UserCreateWithoutSavingsGoalsInput = {
 
 export type UserUncheckedCreateWithoutSavingsGoalsInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -652,9 +652,9 @@ export type UserUncheckedUpdateWithoutSavingsGoalsInput = {
 
 export type UserCreateWithoutRefreshTokenInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string
@@ -665,9 +665,9 @@ export type UserCreateWithoutRefreshTokenInput = {
 
 export type UserUncheckedCreateWithoutRefreshTokenInput = {
   id?: string
-  firstName?: string
-  lastName?: string
-  username?: string
+  firstName: string
+  lastName: string
+  username: string
   email: string
   hashedPassword: string
   createdAt?: Date | string

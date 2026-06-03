@@ -19,13 +19,12 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
 }
-
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller('accounts')
 export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Post()
   async create(
     @Body() body: CreateAccountDto,
@@ -34,22 +33,16 @@ export class AccountsController {
     return this.accountsService.createAccount(req.user.userId, body);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get()
   async get(@Request() req: RequestWithUser) {
     return this.accountsService.getAllAccounts(req.user.userId);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getOne(@Request() req: RequestWithUser, @Param('id') id: string) {
     return this.accountsService.getAccount(req.user.userId, id);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async updateOne(
     @Request() req: RequestWithUser,
@@ -59,8 +52,6 @@ export class AccountsController {
     return this.accountsService.updateAccount(req.user.userId, id, body);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async deleteOne(
     @Request() req: RequestWithUser,

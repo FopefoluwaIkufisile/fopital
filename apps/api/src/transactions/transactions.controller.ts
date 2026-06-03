@@ -17,12 +17,12 @@ import { Throttle } from '@nestjs/throttler';
 interface RequestWithUser {
   user: { userId: string; email: string };
 }
-
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
 @Controller()
 export class TransactionsController {
   constructor(private readonly transactionsservice: TransactionsService) {}
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
+
   @Post('/accounts/:accountId/transactions')
   async createTransaction(
     @Request() req: RequestWithUser,
@@ -33,8 +33,6 @@ export class TransactionsController {
   }
 
   @Throttle({ default: { limit: 50, ttl: 60000 } })
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @ApiQuery({ name: 'page', required: false, type: String, example: '1' })
   @ApiQuery({ name: 'limit', required: false, type: String, example: '20' })
   @ApiQuery({ name: 'accountId', required: false, type: String })
@@ -72,8 +70,6 @@ export class TransactionsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @ApiQuery({ name: 'limit', required: false, type: String, example: '20' })
   @Get('/accounts/:accountId/transactions')
   async getAccountTransactions(
@@ -88,8 +84,6 @@ export class TransactionsController {
     );
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/transactions/:id')
   async getTransaction(
     @Request() req: RequestWithUser,
@@ -98,8 +92,6 @@ export class TransactionsController {
     return this.transactionsservice.getTransaction(req.user.userId, id);
   }
 
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get('/transaction/categories')
   async getCategories(@Request() req: RequestWithUser) {
     return this.transactionsservice.getTransactionCategories(req.user.userId);
