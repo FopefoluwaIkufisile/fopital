@@ -1,10 +1,11 @@
+"use client"
+
+import { Accounts } from "@/components/analytics/filters/account";
 import { useSearchParams } from "next/navigation";
-import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Accounts } from "./filters/account";
-import IncomeAndExpenses from "./income-and-expenses";
-import SpendingByCategory from "../charts/spending-by-category";
-import MonthlySpending from "../charts/monthly-spending";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import IncomeAndExpenses from "@/components/analytics/income-and-expenses";
+import SpendingByCategory from "@/components/charts/spending-by-category";
+import MonthlySpending from "@/components/charts/monthly-spending";
 
 function Analytics() {
   const searchParams = useSearchParams();
