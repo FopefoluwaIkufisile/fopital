@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile
 COPY apps/api ./apps/api
 
 RUN pnpm --filter api prisma:generate
-RUN pnpm --filter api build
+RUN pnpm --filter api build && ls -la /app/apps/api/
 
 WORKDIR /app/apps/api
 
