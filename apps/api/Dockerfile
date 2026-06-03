@@ -19,4 +19,4 @@ ENV NODE_PATH=/app/node_modules
 
 EXPOSE 3001
 
-CMD ["node apps/api/dist/src/main"]
+CMD ["node", "apps/api/dist/src/main"]
