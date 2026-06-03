@@ -13,10 +13,8 @@ RUN pnpm install --frozen-lockfile
 COPY apps/api ./apps/api
 
 RUN pnpm --filter api prisma:generate
-RUN pnpm --filter api build && ls -la /app/apps/api/
-
-WORKDIR /app/apps/api
+RUN pnpm --filter api build
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "node dist/src/main"]
+CMD ["node", "apps/api/dist/src/main"]
