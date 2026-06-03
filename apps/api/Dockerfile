@@ -17,4 +17,4 @@ RUN pnpm --filter api build
 
 EXPOSE 3001
 
-CMD ["node", "dist/src/main"]
+CMD ["sh", "-c", "sleep 1 && node dist/src/main"]
