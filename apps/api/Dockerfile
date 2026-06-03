@@ -17,4 +17,4 @@ RUN pnpm --filter api build
 
 EXPOSE 3001
 
-CMD ["sh", "-c", "ls /app/apps/api/node_modules | grep express && node dist/src/main"]
+CMD ["node", "dist/src/main"]
