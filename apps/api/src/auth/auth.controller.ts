@@ -15,7 +15,10 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Res } from '@nestjs/common';
 import { Req } from '@nestjs/common';
-import express from 'express';
+import type {
+  Request as ExpressRequest,
+  Response as ExpressResponse,
+} from 'express';
 
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
@@ -33,7 +36,7 @@ export class AuthController {
   @Post('login')
   async login(
     @Body() body: LoginDto,
-    @Res({ passthrough: true }) res: express.Response,
+    @Res({ passthrough: true }) res: ExpressResponse,
   ) {
     const { accessToken, refreshToken } = await this.authService.login(body);
 
@@ -54,7 +57,7 @@ export class AuthController {
   }
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post('refresh')
-  async refresh(@Req() req: express.Request) {
+  async refresh(@Req() req: ExpressRequest) {
     const refreshToken = req.cookies['refresh_token'] as string;
 
     if (!refreshToken) {
@@ -65,8 +68,8 @@ export class AuthController {
 
   @Post('logout')
   async logout(
-    @Req() req: express.Request,
-    @Res({ passthrough: true }) res: express.Response,
+    @Req() req: ExpressRequest,
+    @Res({ passthrough: true }) res: ExpressResponse,
   ) {
     const refreshToken = req.cookies['refresh_token'] as string;
 
