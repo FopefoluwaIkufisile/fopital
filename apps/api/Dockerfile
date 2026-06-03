@@ -17,8 +17,6 @@ RUN pnpm --filter api build
 
 ENV NODE_PATH=/app/node_modules
 
-WORKDIR /app/apps/api
-
 EXPOSE 3001
 
-CMD ["sh", "-c", "cd /app && node apps/api/dist/src/main"]
+CMD ["node apps/api/dist/src/main"]
