@@ -42,6 +42,9 @@ model Account {
   @@unique([userId, accountName])
   transactions Transaction[]
   savingsgoals SavingsGoal[]
+  plaidAccessToken  String?
+  plaidItemId       String?
+
 }
 
 model Transaction {
