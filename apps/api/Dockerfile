@@ -15,8 +15,6 @@ RUN pnpm --filter api prisma:generate
 
 RUN pnpm --filter api build
 
-ENV NODE_PATH=/app/node_modules
-
 EXPOSE 3001
 
 CMD ["node", "apps/api/dist/src/main"]
