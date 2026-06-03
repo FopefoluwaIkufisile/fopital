@@ -15,6 +15,8 @@ COPY apps/api ./apps/api
 RUN pnpm --filter api prisma:generate
 RUN pnpm --filter api build
 
+WORKDIR /app/apps/api
+
 EXPOSE 3001
 
-CMD ["pnpm", "--filter", "api", "start:prod"]
+CMD ["node", "dist/main"]
