@@ -2,6 +2,7 @@ import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common';
 import { PlaidService } from './plaid.service';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { ExchangeTokenDto } from './dto/exchangetoken.dto';
 
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
@@ -21,7 +22,7 @@ export class PlaidController {
   @Post('exchange-token')
   async exchangeToken(
     @Request() req: RequestWithUser,
-    @Body() body: { publicToken: string; accountName: string },
+    @Body() body: ExchangeTokenDto,
   ) {
     return this.plaidService.exchangeToken(
       req.user.userId,

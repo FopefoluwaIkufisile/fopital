@@ -75,7 +75,7 @@ export class PlaidService {
     }
 
     const response = await this.plaidClient.transactionsSync({
-      access_token: account.plaidAccessToken as string,
+      access_token: account.plaidAccessToken,
     });
 
     const transactions = response.data.added;
@@ -97,7 +97,7 @@ export class PlaidService {
     }
 
     const balanceResponse = await this.plaidClient.accountsBalanceGet({
-      access_token: account.plaidAccessToken as string,
+      access_token: account.plaidAccessToken,
     });
 
     const balance = balanceResponse.data.accounts[0]?.balances.current ?? 0;

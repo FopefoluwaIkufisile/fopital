@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import CreateAccountForm from "../forms/create-account-form";
+import { ConnectBankButton } from "@/components/plaid/button";
 
 function Accounts() {
   const [open, setOpen] = useState<false | true>(false);
@@ -38,7 +39,7 @@ function Accounts() {
       <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white ">
         <CardHeader>
           <CardTitle>Accounts</CardTitle>
-          <CardAction>
+          <CardAction className="flex flex-col gap-3">
             <DialogTrigger asChild>
               <Button
                 className="py-5 px-4 cursor-pointer bg-[#8B1515]"
@@ -47,6 +48,7 @@ function Accounts() {
                 Create Account
               </Button>
             </DialogTrigger>
+            <ConnectBankButton />
           </CardAction>
         </CardHeader>
         <CardContent className="space-y-3">
