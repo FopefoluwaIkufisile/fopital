@@ -24,9 +24,9 @@ export default function page() {
           </Link>
         </div>
       </nav>
-      <main className="max-md:hidden flex flex-row items-center justify-center gap-12 min-h-[90vh] px-12">
+      <main className="flex flex-row items-center justify-center gap-12 min-h-[90vh] px-12">
         {/* Left — graphic */}
-        <div className="flex-1 max-w-lg">
+        <div className="max-md:hidden flex-1 max-w-lg">
           <Image
             src={AnalyticsGraphic}
             alt="Analytics graphic"
