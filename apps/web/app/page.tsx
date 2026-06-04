@@ -24,7 +24,7 @@ export default function page() {
           </Link>
         </div>
       </nav>
-      <main className="flex flex-row items-center justify-center gap-12 min-h-[90vh] px-12">
+      <main className="max-md:hidden flex flex-row items-center justify-center gap-12 min-h-[90vh] px-12">
         {/* Left — graphic */}
         <div className="flex-1 max-w-lg">
           <Image
@@ -50,9 +50,7 @@ export default function page() {
               </Button>
             </Link>
             <Link href="/login">
-              <Button
-                className="cursor-pointer px-8 py-6 text-lg border-[#1A1A1A] text-white hover:bg-[#111111]"
-              >
+              <Button className="cursor-pointer px-8 py-6 text-lg border-[#1A1A1A] text-white hover:bg-[#111111]">
                 Sign In
               </Button>
             </Link>
