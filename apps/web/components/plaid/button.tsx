@@ -29,7 +29,6 @@ export function ConnectBankButton() {
     async (publicToken: string, metadata: PlaidLinkOnSuccessMetadata) => {
       setLinkToken(null);
       setSyncing(true);
-      console.log(metadata);
       try {
         const response = await api.post<{
           accountIds: string[];
