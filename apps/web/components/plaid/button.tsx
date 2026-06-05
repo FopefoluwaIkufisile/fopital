@@ -20,6 +20,12 @@ export function ConnectBankButton() {
         "/plaid/create-link-token",
       );
       setLinkToken(response.data.linkToken);
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "response" in error) {
+        console.log(
+          (error as { response?: { data?: unknown } }).response?.data,
+        );
+      }
     } finally {
       setLoading(false);
     }
