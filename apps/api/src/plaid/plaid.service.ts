@@ -26,6 +26,9 @@ export class PlaidService {
   }
 
   async createLinkToken(userId: string) {
+    console.log(process.env.PLAID_CLIENT_ID);
+    console.log(process.env.PLAID_SECRET);
+    console.log(process.env.PLAID_ENV);
     const response = await this.plaidClient.linkTokenCreate({
       user: { client_user_id: userId },
       client_name: 'Fopital',
