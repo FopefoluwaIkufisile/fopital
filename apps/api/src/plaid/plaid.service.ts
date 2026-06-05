@@ -34,6 +34,8 @@ export class PlaidService {
       language: 'en',
     });
 
+    console.log(response);
+
     return { linkToken: response.data.link_token };
   }
 
