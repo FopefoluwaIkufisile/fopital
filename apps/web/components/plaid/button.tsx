@@ -25,6 +25,9 @@ export function ConnectBankButton() {
         console.log(
           (error as { response?: { data?: unknown } }).response?.data,
         );
+
+        console.log(process.env.PLAID_CLIENT_ID);
+        console.log(process.env.PLAID_SECRET);
       }
     } finally {
       setLoading(false);
