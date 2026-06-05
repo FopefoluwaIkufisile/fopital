@@ -27,7 +27,7 @@ export class PlaidController {
     return this.plaidService.exchangeToken(
       req.user.userId,
       body.publicToken,
-      body.accountName,
+      body.accounts,
     );
   }
 

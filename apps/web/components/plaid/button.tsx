@@ -29,20 +29,17 @@ export function ConnectBankButton() {
     async (publicToken: string, metadata: PlaidLinkOnSuccessMetadata) => {
       setLinkToken(null);
       setSyncing(true);
+      console.log(metadata);
       try {
-        const institutionName =
-          metadata.institution?.name ?? "Connected Bank Account";
-        const response = await api.post<{ accountId: string }>(
-          "/plaid/exchange-token",
-          {
-            publicToken,
-            accountName: institutionName,
-          },
-        );
-
-        await api.post("/plaid/sync-transactions", {
-          accountId: response.data.accountId,
+        const response = await api.post<{
+          accountIds: string[];
+        }>("/plaid/exchange-token", {
+          publicToken,
+          accounts: metadata.accounts,
         });
+        for (const accountId of response.data.accountIds) {
+          await api.post("/plaid/sync-transactions", { accountId });
+        }
 
         await queryClient.invalidateQueries({ queryKey: ["all-accounts"] });
       } finally {
@@ -73,7 +70,7 @@ export function ConnectBankButton() {
       disabled={loading || syncing}
     >
       {loading
-        ? "Connecting..."
+        ? "Connecting account(s)..."
         : syncing
           ? "Syncing transactions..."
           : "Connect Bank Account"}

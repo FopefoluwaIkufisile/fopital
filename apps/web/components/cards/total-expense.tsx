@@ -52,7 +52,7 @@ export default function TotalExpense({ accountId }: { accountId?: string }) {
           <ErrorText error={error.message} />
         ) : (
           <p className="text-2xl font-bold">
-            ${data?.expenseSum._sum.amount ?? 0}
+            ${Number(data?.expenseSum._sum.amount).toFixed(2) ?? 0}
           </p>
         )}
       </CardContent>

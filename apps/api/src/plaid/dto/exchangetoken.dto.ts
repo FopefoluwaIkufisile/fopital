@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  IsArray,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -13,8 +14,14 @@ export class ExchangeTokenDto {
   @IsNotEmpty()
   publicToken!: string;
 
-  @ApiProperty({ example: 'accountName' })
-  @IsString()
-  @IsNotEmpty()
-  accountName!: string;
+  @ApiProperty({ example: 'accounts' })
+  @IsArray()
+  accounts!: {
+    id: string;
+    name: string;
+    mask: string | null;
+    type: string;
+    subtype: string | null;
+    verification_status?: string | null;
+  }[];
 }

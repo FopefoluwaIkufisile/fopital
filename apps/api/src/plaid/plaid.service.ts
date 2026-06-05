@@ -40,7 +40,14 @@ export class PlaidService {
   async exchangeToken(
     userId: string,
     publicToken: string,
-    accountName: string,
+    accounts: {
+      id: string;
+      name: string;
+      mask: string | null;
+      type: string;
+      subtype: string | null;
+      verification_status?: string | null;
+    }[],
   ) {
     const exchangeResponse = await this.plaidClient.itemPublicTokenExchange({
       public_token: publicToken,
@@ -49,19 +56,25 @@ export class PlaidService {
     const accessToken = exchangeResponse.data.access_token;
     const itemId = exchangeResponse.data.item_id;
 
-    const account = await this.prisma.account.create({
-      data: {
-        userId,
-        accountName,
-        balance: 0,
-        plaidAccessToken: accessToken,
-        plaidItemId: itemId,
-      },
-    });
+    const createdAccounts: string[] = [];
+    for (const account of accounts) {
+      const created = await this.prisma.account.create({
+        data: {
+          userId,
+          accountName: account.name,
+          balance: 0,
+          plaidAccessToken: accessToken,
+          plaidItemId: itemId,
+          plaidAccountId: account.id,
+        },
+      });
+
+      createdAccounts.push(created.id);
+    }
 
     return {
-      message: 'Bank Account connected successfully',
-      accountId: account.id,
+      message: 'Bank Account(s) connected successfully',
+      accountIds: createdAccounts,
     };
   }
 
@@ -78,7 +91,9 @@ export class PlaidService {
       access_token: account.plaidAccessToken,
     });
 
-    const transactions = response.data.added;
+    const transactions = response.data.added.filter(
+      (t) => t.account_id === account.plaidAccountId,
+    );
 
     for (const transaction of transactions) {
       await this.prisma.transaction.upsert({
@@ -100,7 +115,10 @@ export class PlaidService {
       access_token: account.plaidAccessToken,
     });
 
-    const balance = balanceResponse.data.accounts[0]?.balances.current ?? 0;
+    const plaidAccount = balanceResponse.data.accounts.find(
+      (a) => a.account_id === account.plaidAccountId,
+    );
+    const balance = plaidAccount?.balances.current ?? 0;
     await this.prisma.account.update({
       where: { id: accountId },
       data: { balance },
