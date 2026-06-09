@@ -4,9 +4,6 @@ import { CreateTransactionDto } from './dto/createtransaction.dto';
 
 @Injectable()
 export class TransactionsService {
-  getCategories(userId: string) {
-    throw new Error('Method not implemented.');
-  }
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, accountId: string, dto: CreateTransactionDto) {
@@ -25,6 +22,7 @@ export class TransactionsService {
         amount: dto.amount,
         category: dto.category,
         accountId: accountId,
+        ...(dto.createdAt && { createdAt: new Date(dto.createdAt) }),
       },
     });
 

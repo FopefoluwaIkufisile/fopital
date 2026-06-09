@@ -23,22 +23,35 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import DeleteAccountForm from "../forms/delete-account-form";
+import AddTransactionForm from "../../transactions/forms/add-transaction-form";
+import { useRouter } from "next/navigation";
 
 function AccountDetailsCard({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [addTransactionOpen, setAddTransactionOpen] = useState(false);
+  const router = useRouter();
   const { accessToken, isInitialized } = useAuth();
-  const { data, isLoading, error } = useQuery({
+  const {
+    data: accountData,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["account-details", id],
     queryFn: async () => getAccount(id),
     enabled: isInitialized && !!accessToken,
   });
+  const transactionClose = () => {
+    setAddTransactionOpen(false);
+    router.push("/transactions");
+  };
 
   return (
     <>
       <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white ">
         <CardHeader className="flex justify-between items-center ">
           <CardTitle>Account Details</CardTitle>
+          div
           <div className="flex items-center gap-3">
             <Link
               href="/accounts"
@@ -50,7 +63,7 @@ function AccountDetailsCard({ id }: { id: string }) {
               <DropdownMenuTrigger className="cursor-pointer p-2 rounded-md hover:bg-[#1A1A1A] border border-[#202020]">
                 <MoreHorizontal size={20} />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="space-y-1 p-2">
+              <DropdownMenuContent align="end" className="space-y-1 p-2 w-fit">
                 <DropdownMenuItem
                   className="cursor-pointer"
                   onClick={() => setEditOpen(true)}
@@ -63,6 +76,18 @@ function AccountDetailsCard({ id }: { id: string }) {
                 >
                   Delete Account
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer text-blue-500"
+                  onClick={() => setAddTransactionOpen(true)}
+                >
+                  Add Transaction
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer text-blue-500"
+                  onClick={() => setAddTransactionOpen(true)}
+                >
+                  Import Transaction
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -73,7 +98,7 @@ function AccountDetailsCard({ id }: { id: string }) {
               <CardTitle>Account Name</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xl">{data?.accountName}</p>
+              <p className="text-xl">{accountData?.accountName}</p>
             </CardContent>
           </Card>
           <Card className="w-full bg-[#111111]  border border-[#202020] text-white">
@@ -81,7 +106,7 @@ function AccountDetailsCard({ id }: { id: string }) {
               <CardTitle>Account Balance</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-lg">${data?.balance}</p>
+              <p className="text-lg">${accountData?.balance}</p>
             </CardContent>
           </Card>
         </CardContent>
@@ -94,7 +119,7 @@ function AccountDetailsCard({ id }: { id: string }) {
           <UpdateAccountForm
             close={() => setEditOpen(false)}
             id={id}
-            data={data}
+            data={accountData}
           />
         </DialogContent>
       </Dialog>
@@ -108,6 +133,18 @@ function AccountDetailsCard({ id }: { id: string }) {
             </DialogDescription>
           </DialogHeader>
           <DeleteAccountForm id={id} close={() => setDeleteOpen(false)} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={addTransactionOpen} onOpenChange={setAddTransactionOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Transaction</DialogTitle>
+          </DialogHeader>
+          <AddTransactionForm
+            close={transactionClose}
+            id={id}
+            data={accountData}
+          />
         </DialogContent>
       </Dialog>
     </>

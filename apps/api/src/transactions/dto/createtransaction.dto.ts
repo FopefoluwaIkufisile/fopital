@@ -30,4 +30,9 @@ export class CreateTransactionDto {
   @IsString()
   @IsOptional()
   category?: string;
+
+  @ApiProperty({ example: 'createdAt' })
+  @IsString()
+  @IsOptional()
+  createdAt?: string;
 }

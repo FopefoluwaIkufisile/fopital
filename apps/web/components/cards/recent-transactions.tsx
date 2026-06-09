@@ -40,7 +40,7 @@ function RecentTransactions({ accountId }: { accountId?: string }) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Recent Transactions</CardTitle>
         <Link
-          href="/transactions"
+          href={`${accountId ? `/transactions?accountId=${accountId}` : "/transactions"}`}
           className="text-sm text-gray-400 hover:text-white"
         >
           View all →
