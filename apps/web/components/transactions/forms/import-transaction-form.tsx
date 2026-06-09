@@ -124,10 +124,6 @@ function ImportTransactionForm({
                 skipEmptyLines: true,
                 delimiter: "",
               });
-              console.log(result.data);
-              console.log("headers:", result.meta.fields);
-              console.log("first row:", result.data[0]);
-              console.log("total rows:", result.data.length);
               setParsedRows(result.data as any[]);
             };
             reader.readAsText(file);
