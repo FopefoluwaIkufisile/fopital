@@ -37,17 +37,20 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
 import AddTransactionForm from "./forms/add-transaction-form";
+import ImportTransactionForm from "./forms/import-transaction-form";
 
 export default function Transactions() {
   const searchParams = useSearchParams();
   const { accessToken, isInitialized } = useAuth();
   const [exporting, setExporting] = useState(false);
   const [addTransactionOpen, setAddTransactionOpen] = useState(false);
+  const [importTransactionOpen, setImportTransactionOpen] = useState(false);
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
 
@@ -136,154 +139,185 @@ export default function Transactions() {
 
   return (
     <Dialog open={addTransactionOpen} onOpenChange={setAddTransactionOpen}>
-      <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-        <CardHeader className="space-y-5">
-          <CardTitle>Transactions</CardTitle>
-          <CardAction>
-            <DialogTrigger asChild>
-              <Button
-                className="py-5 px-4 cursor-pointer bg-[#8B1515]"
-                onClick={() => setAddTransactionOpen(true)}
-              >
-                Add Transaction
-              </Button>
-            </DialogTrigger>
-          </CardAction>
-          <CardDescription>
-            <div className="flex gap-4 items-center text-white">
-              <SearchFilter />
-              <DateRange />
-              <TransactionType />
-              <Accounts />
-              <Category />
-              <ClearAllFilters />
-              <Button
-                className="cursor-pointer border border-white bg-transparent"
-                onClick={() => exportCSV()}
-                disabled={exporting}
-              >
-                {exporting ? "Exporting..." : "Export CSV"}
-              </Button>
-            </div>
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-5">
-            <div className="space-y-4">
-              <ActiveFilters />
-
-              <DataTable
-                data={data?.transactions ?? []}
-                columns={columns}
-                onRowClick={(transaction) =>
-                  setSelectedTransaction(transaction)
-                }
-                emptyMessage={emptyMessage}
-              />
-              <PaginationComponent
-                currentPage={data?.page ?? 1}
-                totalPages={data?.totalPages ?? 1}
-              />
-            </div>
-          </div>
-        </CardContent>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Transaction</DialogTitle>
-          </DialogHeader>
-          <AddTransactionForm close={() => setAddTransactionOpen(false)} />
-        </DialogContent>
-
-        <Sheet
-          open={!!selectedTransaction}
-          onOpenChange={(open) => !open && setSelectedTransaction(null)}
-        >
-          <SheetContent className="text-white">
-            <SheetHeader className="border-b">
-              <SheetTitle className="text-white">
-                Transaction Details
-              </SheetTitle>
-            </SheetHeader>
-            <div className="p-6 space-y-5 border-b">
-              <Badge
-                className={cn(
-                  selectedTransaction?.transactionType === "INCOME"
-                    ? "bg-green-900 text-green-400"
-                    : "bg-red-900 text-red-400",
-                  "h-7",
-                )}
-              >
-                {selectedTransaction?.transactionType}
-              </Badge>
-              <p className="text-2xl">{selectedTransaction?.description}</p>
-              <p>
-                <span
-                  className={
-                    selectedTransaction?.transactionType === "INCOME"
-                      ? "text-green-400"
-                      : "text-red-400"
-                  }
+      <Dialog
+        open={importTransactionOpen}
+        onOpenChange={setImportTransactionOpen}
+      >
+        <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
+          <CardHeader className="space-y-5">
+            <CardTitle>Transactions</CardTitle>
+            <CardAction>
+              <div className="flex flex-col gap-3">
+                <Button
+                  className="py-5 px-4 cursor-pointer bg-[#8B1515]"
+                  onClick={() => setAddTransactionOpen(true)}
                 >
-                  {selectedTransaction?.transactionType === "INCOME"
-                    ? "+"
-                    : "-"}
-                  $
-                  {selectedTransaction &&
-                    parseFloat(selectedTransaction?.amount).toLocaleString(
-                      "en-CA",
-                      {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      },
-                    )}
-                </span>
-              </p>
+                  Add Transaction
+                </Button>
+                <Button
+                  className="py-5 px-4 cursor-pointer bg-[#8B1515]"
+                  onClick={() => setImportTransactionOpen(true)}
+                >
+                  Import Transaction
+                </Button>
+              </div>
+            </CardAction>
+            <CardDescription>
+              <div className="flex gap-4 items-center text-white">
+                <SearchFilter />
+                <DateRange />
+                <TransactionType />
+                <Accounts />
+                <Category />
+                <ClearAllFilters />
+                <Button
+                  className="cursor-pointer border border-white bg-transparent"
+                  onClick={() => exportCSV()}
+                  disabled={exporting}
+                >
+                  {exporting ? "Exporting..." : "Export CSV"}
+                </Button>
+              </div>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-5">
+              <div className="space-y-4">
+                <ActiveFilters />
+
+                <DataTable
+                  data={data?.transactions ?? []}
+                  columns={columns}
+                  onRowClick={(transaction) =>
+                    setSelectedTransaction(transaction)
+                  }
+                  emptyMessage={emptyMessage}
+                />
+                <PaginationComponent
+                  currentPage={data?.page ?? 1}
+                  totalPages={data?.totalPages ?? 1}
+                />
+              </div>
             </div>
-            <div className="p-6 space-y-5 border-b">
-              <div className="w-full flex justify-between items-center">
-                <p className="text-lg">Category</p>
-                <p className="text-lg">{selectedTransaction?.category}</p>
-              </div>
-              <div className="w-full flex justify-between items-center">
-                <p className="text-lg">Account</p>
-                <p className="text-lg">{accounts?.accountName}</p>
-              </div>
-              <div className="w-full flex justify-between items-center">
-                <p className="text-lg">Date</p>
-                <p className="text-lg">
-                  {selectedTransaction &&
-                    new Date(selectedTransaction?.createdAt).toLocaleString(
-                      "en-CA",
-                      {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      },
-                    )}
+          </CardContent>
+
+          <Dialog
+            open={addTransactionOpen}
+            onOpenChange={setAddTransactionOpen}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add Transaction</DialogTitle>
+              </DialogHeader>
+              <AddTransactionForm close={() => setAddTransactionOpen(false)} />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog
+            open={importTransactionOpen}
+            onOpenChange={setImportTransactionOpen}
+          >
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Import Transactions</DialogTitle>
+              </DialogHeader>
+              <ImportTransactionForm
+                close={() => setImportTransactionOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+
+          <Sheet
+            open={!!selectedTransaction}
+            onOpenChange={(open) => !open && setSelectedTransaction(null)}
+          >
+            <SheetContent className="text-white">
+              <SheetHeader className="border-b">
+                <SheetTitle className="text-white">
+                  Transaction Details
+                </SheetTitle>
+              </SheetHeader>
+              <div className="p-6 space-y-5 border-b">
+                <Badge
+                  className={cn(
+                    selectedTransaction?.transactionType === "INCOME"
+                      ? "bg-green-900 text-green-400"
+                      : "bg-red-900 text-red-400",
+                    "h-7",
+                  )}
+                >
+                  {selectedTransaction?.transactionType}
+                </Badge>
+                <p className="text-2xl">{selectedTransaction?.description}</p>
+                <p>
+                  <span
+                    className={
+                      selectedTransaction?.transactionType === "INCOME"
+                        ? "text-green-400"
+                        : "text-red-400"
+                    }
+                  >
+                    {selectedTransaction?.transactionType === "INCOME"
+                      ? "+"
+                      : "-"}
+                    $
+                    {selectedTransaction &&
+                      parseFloat(selectedTransaction?.amount).toLocaleString(
+                        "en-CA",
+                        {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        },
+                      )}
+                  </span>
                 </p>
               </div>
-              <div className="w-full flex justify-between items-center">
-                <p className="text-lg">Time</p>
-                <p className="text-lg">
-                  {selectedTransaction &&
-                    new Date(selectedTransaction?.createdAt).toLocaleString(
-                      "en-CA",
-                      {
-                        hour: "numeric",
-                        minute: "2-digit",
-                        hour12: true,
-                      },
-                    )}
-                </p>
+              <div className="p-6 space-y-5 border-b">
+                <div className="w-full flex justify-between items-center">
+                  <p className="text-lg">Category</p>
+                  <p className="text-lg">{selectedTransaction?.category}</p>
+                </div>
+                <div className="w-full flex justify-between items-center">
+                  <p className="text-lg">Account</p>
+                  <p className="text-lg">{accounts?.accountName}</p>
+                </div>
+                <div className="w-full flex justify-between items-center">
+                  <p className="text-lg">Date</p>
+                  <p className="text-lg">
+                    {selectedTransaction &&
+                      new Date(selectedTransaction?.createdAt).toLocaleString(
+                        "en-CA",
+                        {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        },
+                      )}
+                  </p>
+                </div>
+                <div className="w-full flex justify-between items-center">
+                  <p className="text-lg">Time</p>
+                  <p className="text-lg">
+                    {selectedTransaction &&
+                      new Date(selectedTransaction?.createdAt).toLocaleString(
+                        "en-CA",
+                        {
+                          hour: "numeric",
+                          minute: "2-digit",
+                          hour12: true,
+                        },
+                      )}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="p-6 space-y-5 border-b">
-              <p className="text-lg"> Transaction Id</p>
-              <p className="text-lg">{selectedTransaction?.id}</p>
-            </div>
-          </SheetContent>
-        </Sheet>
-      </Card>
+              <div className="p-6 space-y-5 border-b">
+                <p className="text-lg"> Transaction Id</p>
+                <p className="text-lg">{selectedTransaction?.id}</p>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </Card>
+      </Dialog>
     </Dialog>
   );
 }

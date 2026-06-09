@@ -36,7 +36,7 @@ export class AccountsService {
   async getAllAccounts(userId: string) {
     const accounts = await this.prisma.account.findMany({
       where: { userId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: 'desc' },
     });
 
     return { accounts: accounts };

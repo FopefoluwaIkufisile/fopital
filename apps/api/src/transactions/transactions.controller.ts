@@ -23,6 +23,7 @@ interface RequestWithUser {
 export class TransactionsController {
   constructor(private readonly transactionsservice: TransactionsService) {}
 
+  @Throttle({ default: { limit: 60000, ttl: 60000 } })
   @Post('/accounts/:accountId/transactions')
   async createTransaction(
     @Request() req: RequestWithUser,
@@ -32,7 +33,7 @@ export class TransactionsController {
     return this.transactionsservice.create(req.user.userId, accountId, body);
   }
 
-  @Throttle({ default: { limit: 50, ttl: 60000 } })
+  @Throttle({ default: { limit: 100, ttl: 60000 } })
   @ApiQuery({ name: 'page', required: false, type: String, example: '1' })
   @ApiQuery({ name: 'limit', required: false, type: String, example: '20' })
   @ApiQuery({ name: 'accountId', required: false, type: String })

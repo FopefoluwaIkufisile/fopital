@@ -292,7 +292,7 @@ function AddTransactionForm({
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel>
-                  Created At - (Leave empty for automaic current Date)
+                  Created At - (Leave empty for automatic current Date)
                 </FieldLabel>
                 <Input
                   type="datetime-local"

@@ -25,11 +25,13 @@ import {
 import DeleteAccountForm from "../forms/delete-account-form";
 import AddTransactionForm from "../../transactions/forms/add-transaction-form";
 import { useRouter } from "next/navigation";
+import ImportTransactionForm from "@/components/transactions/forms/import-transaction-form";
 
 function AccountDetailsCard({ id }: { id: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [addTransactionOpen, setAddTransactionOpen] = useState(false);
+  const [importTransactionOpen, setImportTransactionOpen] = useState(false);
   const router = useRouter();
   const { accessToken, isInitialized } = useAuth();
   const {
@@ -51,7 +53,6 @@ function AccountDetailsCard({ id }: { id: string }) {
       <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white ">
         <CardHeader className="flex justify-between items-center ">
           <CardTitle>Account Details</CardTitle>
-          div
           <div className="flex items-center gap-3">
             <Link
               href="/accounts"
@@ -84,7 +85,7 @@ function AccountDetailsCard({ id }: { id: string }) {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="cursor-pointer text-blue-500"
-                  onClick={() => setAddTransactionOpen(true)}
+                  onClick={() => setImportTransactionOpen(true)}
                 >
                   Import Transaction
                 </DropdownMenuItem>
@@ -139,11 +140,29 @@ function AccountDetailsCard({ id }: { id: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Transaction</DialogTitle>
+            <DialogDescription>
+              Make sure details are corrected, Transactions cannot be deleted
+              once added
+            </DialogDescription>
           </DialogHeader>
           <AddTransactionForm
             close={transactionClose}
             id={id}
             data={accountData}
+          />
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={importTransactionOpen}
+        onOpenChange={setImportTransactionOpen}
+      >
+        <DialogContent className="w-full max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Import Transactions</DialogTitle>
+          </DialogHeader>
+          <ImportTransactionForm
+            id={id}
+            close={() => setImportTransactionOpen(false)}
           />
         </DialogContent>
       </Dialog>
