@@ -38,16 +38,30 @@ function ImportTransactionForm({
   });
   const onSubmit = async () => {
     try {
+      const isRBC = parsedRows[0] && "CAD$" in parsedRows[0];
       setImporting(true);
       for (const row of parsedRows) {
+        const isRBCFormat = "CAD$" in row;
         try {
           const accountId = id ?? selectedAccountId;
           await api.post(`accounts/${accountId}/transactions`, {
-            description: row.Description,
-            amount: parseFloat(row.Amount),
-            transactionType: row.Type,
-            category: row.Category,
-            createdAt: row.Date ? new Date(row.Date).toISOString() : undefined,
+            description: isRBCFormat
+              ? `${row["Description 1"]} ${row["Description 2"] ?? ""}`.trim()
+              : row.Description,
+            amount: isRBCFormat
+              ? Math.abs(parseFloat(row["CAD$"]))
+              : parseFloat(row.Amount),
+            transactionType: isRBCFormat
+              ? parseFloat(row["CAD$"]) < 0
+                ? "EXPENSE"
+                : "INCOME"
+              : row.Type,
+            category: isRBCFormat ? "Uncategorized" : row.Category,
+            createdAt: isRBCFormat
+              ? new Date(row["Transaction Date"]).toISOString()
+              : row.Date
+                ? new Date(row.Date).toISOString()
+                : undefined,
           });
         } catch (error) {
           if (axios.isAxiosError(error)) {
@@ -108,7 +122,12 @@ function ImportTransactionForm({
               const result = Papa.parse(csvText, {
                 header: true,
                 skipEmptyLines: true,
+                delimiter: "",
               });
+              console.log(result.data);
+              console.log("headers:", result.meta.fields);
+              console.log("first row:", result.data[0]);
+              console.log("total rows:", result.data.length);
               setParsedRows(result.data as any[]);
             };
             reader.readAsText(file);
@@ -128,15 +147,34 @@ function ImportTransactionForm({
                 </tr>
               </thead>
               <tbody>
-                {parsedRows.map((row, i) => (
-                  <tr key={i} className="border-b border-[#1A1A1A]">
-                    <td className="p-2">{row.Description}</td>
-                    <td className="p-2">{row.Amount}</td>
-                    <td className="p-2">{row.Type}</td>
-                    <td className="p-2">{row.Category}</td>
-                    <td className="p-2">{row.Date}</td>
-                  </tr>
-                ))}
+                {parsedRows.map((row, i) => {
+                  const isRBC = "CAD$" in row;
+                  return (
+                    <tr key={i} className="border-b border-[#1A1A1A]">
+                      <td className="p-2">
+                        {isRBC
+                          ? `${row["Description 1"]} ${row["Description 2"] ?? ""}`.trim()
+                          : row.Description}
+                      </td>
+                      <td className="p-2">
+                        {isRBC ? row["CAD$"] : row.Amount}
+                      </td>
+                      <td className="p-2">
+                        {isRBC
+                          ? parseFloat(row["CAD$"]) < 0
+                            ? "EXPENSE"
+                            : "INCOME"
+                          : row.Type}
+                      </td>
+                      <td className="p-2">
+                        {isRBC ? "Uncategorized" : row.Category}
+                      </td>
+                      <td className="p-2">
+                        {isRBC ? row["Transaction Date"] : row.Date}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
