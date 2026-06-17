@@ -46,7 +46,7 @@ function ImportTransactionForm({
           const accountId = id ?? selectedAccountId;
           await api.post(`accounts/${accountId}/transactions`, {
             description: isRBCFormat
-              ? `${row["Description 1"]} ${row["Description 2"] ?? ""}`.trim()
+              ? `${row["Description 1"]} ${row["Description 2"] ?? ""}`.trim().toLocaleLowerCase()
               : row.Description,
             amount: isRBCFormat
               ? Math.abs(parseFloat(row["CAD$"]))
