@@ -146,24 +146,22 @@ export default function Transactions() {
         <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
           <CardHeader className="space-y-5">
             <CardTitle>Transactions</CardTitle>
-            <CardAction>
-              <div className="flex flex-col gap-3">
-                <Button
-                  className="py-5 px-4 cursor-pointer bg-[#8B1515]"
-                  onClick={() => setAddTransactionOpen(true)}
-                >
-                  Add Transaction
-                </Button>
-                <Button
-                  className="py-5 px-4 cursor-pointer bg-[#8B1515]"
-                  onClick={() => setImportTransactionOpen(true)}
-                >
-                  Import Transaction
-                </Button>
-              </div>
-            </CardAction>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                className="py-5 px-4 cursor-pointer bg-[#8B1515]"
+                onClick={() => setAddTransactionOpen(true)}
+              >
+                Add Transaction
+              </Button>
+              <Button
+                className="py-5 px-4 cursor-pointer bg-[#8B1515]"
+                onClick={() => setImportTransactionOpen(true)}
+              >
+                Import Transaction
+              </Button>
+            </div>
             <CardDescription>
-              <div className="flex gap-4 items-center text-white">
+              <div className="flex flex-wrap gap-3 items-center text-white">
                 <SearchFilter />
                 <DateRange />
                 <TransactionType />
