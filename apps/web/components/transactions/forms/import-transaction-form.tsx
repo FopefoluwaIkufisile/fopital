@@ -33,6 +33,7 @@ function ImportTransactionForm({
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
+  const [importProgress, setImportProgress] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [importing, setImporting] = useState(false);
   const [parsedRows, setParsedRows] = useState<any[]>([]);
@@ -43,6 +44,13 @@ function ImportTransactionForm({
     queryFn: async () => getAllAccounts(),
     enabled: isInitialized && !!accessToken,
   });
+  const chunkArray = <T,>(arr: T[], size: number): T[][] => {
+    const chunks = [];
+    for (let i = 0; i < arr.length; i += size) {
+      chunks.push(arr.slice(i, i + size));
+    }
+    return chunks;
+  };
   const onSubmit = async () => {
     try {
       setImporting(true);
@@ -56,9 +64,14 @@ function ImportTransactionForm({
             : normalizeFopital(row),
       );
       const accountId = id ?? selectedAccountId;
-      await api.post(`accounts/${accountId}/transactions/bulk`, {
-        transactions: normalizedRows,
-      });
+      const chunks = chunkArray(normalizedRows, 200);
+
+      for (let i = 0; i < chunks.length; i++) {
+        await api.post(`accounts/${accountId}/transactions/bulk`, {
+          transactions: chunks[i],
+        });
+        setImportProgress(Math.round(((i + 1) / chunks.length) * 100));
+      }
 
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       close();
@@ -79,7 +92,7 @@ function ImportTransactionForm({
       onSubmit={onSubmit}
       className="space-y-4"
     >
-      {!id && (
+      {!importing && !id && (
         <Select
           onValueChange={setSelectedAccountId}
           value={selectedAccountId}
@@ -98,29 +111,31 @@ function ImportTransactionForm({
         </Select>
       )}
       <FieldGroup>
-        <Input
-          id="csv-file"
-          type="file"
-          accept=".csv"
-          className="h-10"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
+        {!importing && (
+          <Input
+            id="csv-file"
+            type="file"
+            accept=".csv"
+            className="h-10"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
 
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              const csvText = event.target?.result as string;
-              const result = Papa.parse(csvText, {
-                header: true,
-                skipEmptyLines: true,
-                delimiter: "",
-              });
-              setParsedRows(result.data as any[]);
-            };
-            reader.readAsText(file);
-          }}
-        />
-        {parsedRows.length > 0 && (
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                const csvText = event.target?.result as string;
+                const result = Papa.parse(csvText, {
+                  header: true,
+                  skipEmptyLines: true,
+                  delimiter: "",
+                });
+                setParsedRows(result.data as any[]);
+              };
+              reader.readAsText(file);
+            }}
+          />
+        )}
+        {!importing && parsedRows.length > 0 && (
           <div className="max-h-60 overflow-auto border border-[#1A1A1A] rounded">
             <h1 className="ml-2 text-md mb-2">Preview</h1>
             <p className="text-sm text-gray-400">
@@ -167,6 +182,20 @@ function ImportTransactionForm({
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+        {importing && (
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>Importing...</span>
+              <span>{importProgress}%</span>
+            </div>
+            <div className="w-full bg-[#1A1A1A] rounded-full h-2">
+              <div
+                className="bg-[#8B1515] h-2 rounded-full transition-all duration-300"
+                style={{ width: `${importProgress}%` }}
+              />
+            </div>
           </div>
         )}
         <Button
