@@ -117,7 +117,7 @@ function ImportTransactionForm({
         </Select>
       )}
       <FieldGroup>
-        {!importing && (
+        {!importing &&!importResult &&  (
           <Input
             id="csv-file"
             type="file"
@@ -141,7 +141,7 @@ function ImportTransactionForm({
             }}
           />
         )}
-        {!importing && parsedRows.length > 0 && (
+        {!importing && !importResult && parsedRows.length > 0 && (
           <div className="max-h-60 overflow-auto border border-[#1A1A1A] rounded">
             <h1 className="ml-2 text-md mb-2">Preview</h1>
             <p className="text-sm text-gray-400">

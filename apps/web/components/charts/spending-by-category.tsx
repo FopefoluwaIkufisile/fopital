@@ -60,7 +60,9 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
   ) : (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white flex items-center">
       <CardHeader className="w-full">
-        <CardTitle className="text-center ">Spending by Category</CardTitle>
+        <CardTitle className="text-center ">
+          This months Spending by Category
+        </CardTitle>
       </CardHeader>
       <CardContent>
         {error ? (

@@ -102,3 +102,11 @@ export const getCategories = async () => {
   );
   return result.data.categories;
 };
+
+export const updateTransactionCategory = async (
+  id: string,
+  category: string,
+) => {
+  const result = await api.patch(`/transactions/${id}/category`, { category });
+  return result.data;
+};

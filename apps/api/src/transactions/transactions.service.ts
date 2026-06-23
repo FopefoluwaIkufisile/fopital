@@ -190,4 +190,17 @@ export class TransactionsService {
 
     return 'Uncategorized';
   };
+
+  async updateCategory(userId: string, id: string, category: string) {
+    const transaction = await this.prisma.transaction.findFirst({
+      where: { account: { userId }, id },
+    });
+
+    if (!transaction) throw new UnauthorizedException('Not Authorized');
+
+    return this.prisma.transaction.update({
+      where: { id },
+      data: { category },
+    });
+  }
 }

@@ -4,6 +4,7 @@ import {
   Body,
   Param,
   Post,
+  Patch,
   Get,
   Query,
 } from '@nestjs/common';
@@ -106,6 +107,19 @@ export class TransactionsController {
     @Param('id') id: string,
   ) {
     return this.transactionsservice.getTransaction(req.user.userId, id);
+  }
+
+  @Patch(':id/category')
+  async updateCategory(
+    @Request() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() body: { category: string },
+  ) {
+    return this.transactionsservice.updateCategory(
+      req.user.userId,
+      id,
+      body.category,
+    );
   }
 
   @Get('/transaction/categories')
