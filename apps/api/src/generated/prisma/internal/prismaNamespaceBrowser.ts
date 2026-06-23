@@ -109,7 +109,8 @@ export const TransactionScalarFieldEnum = {
   description: 'description',
   transactionType: 'transactionType',
   category: 'category',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  transactionHash: 'transactionHash'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]

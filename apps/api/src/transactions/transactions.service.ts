@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
 import { categoryKeywords } from '../data/category_keywords';
 import { CreateBulkTransactionDto } from './dto/createbulktransaction.dto';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class TransactionsService {
@@ -51,32 +52,41 @@ export class TransactionsService {
     }
 
     let succeeded = 0;
-    let failed = 0;
 
     for (const transaction of dto.transactions) {
-      try {
-        await this.prisma.transaction.create({
-          data: {
-            description: transaction.description,
-            transactionType: transaction.transactionType,
-            amount: transaction.amount,
-            category:
-              !transaction.category || transaction.category === 'Uncategorized'
-                ? this.categorizeTransaction(transaction.description ?? '')
-                : transaction.category,
-            accountId,
-            ...(transaction.createdAt && {
-              createdAt: new Date(transaction.createdAt),
-            }),
-          },
-        });
-        succeeded++;
-      } catch {
-        failed++;
-      }
+      const hash = crypto
+        .createHash('md5')
+        .update(
+          `${transaction.description}-${transaction.amount}-${transaction.createdAt}`,
+        )
+        .digest('hex');
+
+      const existing = await this.prisma.transaction.findUnique({
+        where: { transactionHash: hash },
+      });
+
+      if (existing) continue;
+
+      await this.prisma.transaction.create({
+        data: {
+          description: transaction.description,
+          transactionType: transaction.transactionType,
+          amount: transaction.amount,
+          category:
+            !transaction.category || transaction.category === 'Uncategorized'
+              ? this.categorizeTransaction(transaction.description ?? '')
+              : transaction.category,
+          accountId,
+          ...(transaction.createdAt && {
+            createdAt: new Date(transaction.createdAt),
+          }),
+          transactionHash: hash,
+        },
+      });
+      succeeded++;
     }
 
-    return { message: 'Bulk import complete', succeeded, failed };
+    return { message: 'Bulk import complete', succeeded };
   }
 
   async getAllTransactions(

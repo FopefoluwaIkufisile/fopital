@@ -42,6 +42,7 @@ export type TransactionMinAggregateOutputType = {
   transactionType: $Enums.TransactionType | null
   category: string | null
   createdAt: Date | null
+  transactionHash: string | null
 }
 
 export type TransactionMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type TransactionMaxAggregateOutputType = {
   transactionType: $Enums.TransactionType | null
   category: string | null
   createdAt: Date | null
+  transactionHash: string | null
 }
 
 export type TransactionCountAggregateOutputType = {
@@ -62,6 +64,7 @@ export type TransactionCountAggregateOutputType = {
   transactionType: number
   category: number
   createdAt: number
+  transactionHash: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type TransactionMinAggregateInputType = {
   transactionType?: true
   category?: true
   createdAt?: true
+  transactionHash?: true
 }
 
 export type TransactionMaxAggregateInputType = {
@@ -92,6 +96,7 @@ export type TransactionMaxAggregateInputType = {
   transactionType?: true
   category?: true
   createdAt?: true
+  transactionHash?: true
 }
 
 export type TransactionCountAggregateInputType = {
@@ -102,6 +107,7 @@ export type TransactionCountAggregateInputType = {
   transactionType?: true
   category?: true
   createdAt?: true
+  transactionHash?: true
   _all?: true
 }
 
@@ -199,6 +205,7 @@ export type TransactionGroupByOutputType = {
   transactionType: $Enums.TransactionType
   category: string | null
   createdAt: Date
+  transactionHash: string | null
   _count: TransactionCountAggregateOutputType | null
   _avg: TransactionAvgAggregateOutputType | null
   _sum: TransactionSumAggregateOutputType | null
@@ -232,6 +239,7 @@ export type TransactionWhereInput = {
   transactionType?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
   category?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
+  transactionHash?: Prisma.StringNullableFilter<"Transaction"> | string | null
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
 }
 
@@ -243,11 +251,13 @@ export type TransactionOrderByWithRelationInput = {
   transactionType?: Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  transactionHash?: Prisma.SortOrderInput | Prisma.SortOrder
   account?: Prisma.AccountOrderByWithRelationInput
 }
 
 export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  transactionHash?: string
   AND?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
   OR?: Prisma.TransactionWhereInput[]
   NOT?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
@@ -258,7 +268,7 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
-}, "id">
+}, "id" | "transactionHash">
 
 export type TransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -268,6 +278,7 @@ export type TransactionOrderByWithAggregationInput = {
   transactionType?: Prisma.SortOrder
   category?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  transactionHash?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TransactionCountOrderByAggregateInput
   _avg?: Prisma.TransactionAvgOrderByAggregateInput
   _max?: Prisma.TransactionMaxOrderByAggregateInput
@@ -286,6 +297,7 @@ export type TransactionScalarWhereWithAggregatesInput = {
   transactionType?: Prisma.EnumTransactionTypeWithAggregatesFilter<"Transaction"> | $Enums.TransactionType
   category?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
+  transactionHash?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
 }
 
 export type TransactionCreateInput = {
@@ -295,6 +307,7 @@ export type TransactionCreateInput = {
   transactionType: $Enums.TransactionType
   category?: string | null
   createdAt?: Date | string
+  transactionHash?: string | null
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
 }
 
@@ -306,6 +319,7 @@ export type TransactionUncheckedCreateInput = {
   transactionType: $Enums.TransactionType
   category?: string | null
   createdAt?: Date | string
+  transactionHash?: string | null
 }
 
 export type TransactionUpdateInput = {
@@ -315,6 +329,7 @@ export type TransactionUpdateInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
 }
 
@@ -326,6 +341,7 @@ export type TransactionUncheckedUpdateInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyInput = {
@@ -336,6 +352,7 @@ export type TransactionCreateManyInput = {
   transactionType: $Enums.TransactionType
   category?: string | null
   createdAt?: Date | string
+  transactionHash?: string | null
 }
 
 export type TransactionUpdateManyMutationInput = {
@@ -345,6 +362,7 @@ export type TransactionUpdateManyMutationInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionUncheckedUpdateManyInput = {
@@ -355,6 +373,7 @@ export type TransactionUncheckedUpdateManyInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionListRelationFilter = {
@@ -375,6 +394,7 @@ export type TransactionCountOrderByAggregateInput = {
   transactionType?: Prisma.SortOrder
   category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  transactionHash?: Prisma.SortOrder
 }
 
 export type TransactionAvgOrderByAggregateInput = {
@@ -389,6 +409,7 @@ export type TransactionMaxOrderByAggregateInput = {
   transactionType?: Prisma.SortOrder
   category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  transactionHash?: Prisma.SortOrder
 }
 
 export type TransactionMinOrderByAggregateInput = {
@@ -399,6 +420,7 @@ export type TransactionMinOrderByAggregateInput = {
   transactionType?: Prisma.SortOrder
   category?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  transactionHash?: Prisma.SortOrder
 }
 
 export type TransactionSumOrderByAggregateInput = {
@@ -458,6 +480,7 @@ export type TransactionCreateWithoutAccountInput = {
   transactionType: $Enums.TransactionType
   category?: string | null
   createdAt?: Date | string
+  transactionHash?: string | null
 }
 
 export type TransactionUncheckedCreateWithoutAccountInput = {
@@ -467,6 +490,7 @@ export type TransactionUncheckedCreateWithoutAccountInput = {
   transactionType: $Enums.TransactionType
   category?: string | null
   createdAt?: Date | string
+  transactionHash?: string | null
 }
 
 export type TransactionCreateOrConnectWithoutAccountInput = {
@@ -506,6 +530,7 @@ export type TransactionScalarWhereInput = {
   transactionType?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
   category?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
+  transactionHash?: Prisma.StringNullableFilter<"Transaction"> | string | null
 }
 
 export type TransactionCreateManyAccountInput = {
@@ -515,6 +540,7 @@ export type TransactionCreateManyAccountInput = {
   transactionType: $Enums.TransactionType
   category?: string | null
   createdAt?: Date | string
+  transactionHash?: string | null
 }
 
 export type TransactionUpdateWithoutAccountInput = {
@@ -524,6 +550,7 @@ export type TransactionUpdateWithoutAccountInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionUncheckedUpdateWithoutAccountInput = {
@@ -533,6 +560,7 @@ export type TransactionUncheckedUpdateWithoutAccountInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionUncheckedUpdateManyWithoutAccountInput = {
@@ -542,6 +570,7 @@ export type TransactionUncheckedUpdateManyWithoutAccountInput = {
   transactionType?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  transactionHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -554,6 +583,7 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   transactionType?: boolean
   category?: boolean
   createdAt?: boolean
+  transactionHash?: boolean
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
@@ -565,6 +595,7 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   transactionType?: boolean
   category?: boolean
   createdAt?: boolean
+  transactionHash?: boolean
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
@@ -576,6 +607,7 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   transactionType?: boolean
   category?: boolean
   createdAt?: boolean
+  transactionHash?: boolean
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transaction"]>
 
@@ -587,9 +619,10 @@ export type TransactionSelectScalar = {
   transactionType?: boolean
   category?: boolean
   createdAt?: boolean
+  transactionHash?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "accountId" | "amount" | "description" | "transactionType" | "category" | "createdAt", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "accountId" | "amount" | "description" | "transactionType" | "category" | "createdAt" | "transactionHash", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
 }
@@ -613,6 +646,7 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     transactionType: $Enums.TransactionType
     category: string | null
     createdAt: Date
+    transactionHash: string | null
   }, ExtArgs["result"]["transaction"]>
   composites: {}
 }
@@ -1044,6 +1078,7 @@ export interface TransactionFieldRefs {
   readonly transactionType: Prisma.FieldRef<"Transaction", 'TransactionType'>
   readonly category: Prisma.FieldRef<"Transaction", 'String'>
   readonly createdAt: Prisma.FieldRef<"Transaction", 'DateTime'>
+  readonly transactionHash: Prisma.FieldRef<"Transaction", 'String'>
 }
     
 

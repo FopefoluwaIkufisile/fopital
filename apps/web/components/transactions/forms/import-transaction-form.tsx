@@ -34,7 +34,9 @@ function ImportTransactionForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
   const [importProgress, setImportProgress] = useState(0);
-  const [totalRows, setTotalRows] = useState(0);
+  const [importResult, setImportResult] = useState<{
+    succeeded: number;
+  } | null>(null);
   const [importing, setImporting] = useState(false);
   const [parsedRows, setParsedRows] = useState<any[]>([]);
   const { isInitialized, accessToken } = useAuth();
@@ -54,7 +56,6 @@ function ImportTransactionForm({
   const onSubmit = async () => {
     try {
       setImporting(true);
-      setTotalRows(parsedRows.length);
       const format = detectBankFormat(Object.keys(parsedRows[0] ?? {}));
       const normalizedRows = parsedRows.map((row) =>
         format === "RBC"
@@ -66,15 +67,20 @@ function ImportTransactionForm({
       const accountId = id ?? selectedAccountId;
       const chunks = chunkArray(normalizedRows, 200);
 
+      const results = { succeeded: 0, failed: 0 };
       for (let i = 0; i < chunks.length; i++) {
-        await api.post(`accounts/${accountId}/transactions/bulk`, {
-          transactions: chunks[i],
-        });
+        const response = await api.post(
+          `accounts/${accountId}/transactions/bulk`,
+          {
+            transactions: chunks[i],
+          },
+        );
+        results.succeeded += response.data.succeeded;
         setImportProgress(Math.round(((i + 1) / chunks.length) * 100));
       }
+      setImportResult(results);
 
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
-      close();
     } catch (error) {
       if (axios.isAxiosError(error)) {
         setServerError(error.response?.data?.message ?? "Something went wrong");
@@ -197,6 +203,11 @@ function ImportTransactionForm({
               />
             </div>
           </div>
+        )}
+        {importResult && (
+          <p className="text-sm text-gray-400">
+            {importResult.succeeded} imported
+          </p>
         )}
         <Button
           type="button"
