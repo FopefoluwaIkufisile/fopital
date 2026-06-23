@@ -1,6 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
+import { categoryKeywords } from '../data/category_keywords';
+import { CreateBulkTransactionDto } from './dto/createbulktransaction.dto';
 
 @Injectable()
 export class TransactionsService {
@@ -20,7 +22,10 @@ export class TransactionsService {
         description: dto.description,
         transactionType: dto.transactionType,
         amount: dto.amount,
-        category: dto.category,
+        category:
+          !dto.category || dto.category === 'Uncategorized'
+            ? this.categorizeTransaction(dto.description ?? '')
+            : dto.category,
         accountId: accountId,
         ...(dto.createdAt && { createdAt: new Date(dto.createdAt) }),
       },
@@ -30,6 +35,48 @@ export class TransactionsService {
       message: 'Transaction created succesfully ',
       transaction: transaction.description,
     };
+  }
+
+  async createBulkTransactions(
+    userId: string,
+    accountId: string,
+    dto: CreateBulkTransactionDto,
+  ) {
+    const correctAccount = await this.prisma.account.findFirst({
+      where: { userId, id: accountId },
+    });
+
+    if (!correctAccount) {
+      throw new UnauthorizedException('Not Authorized');
+    }
+
+    let succeeded = 0;
+    let failed = 0;
+
+    for (const transaction of dto.transactions) {
+      try {
+        await this.prisma.transaction.create({
+          data: {
+            description: transaction.description,
+            transactionType: transaction.transactionType,
+            amount: transaction.amount,
+            category:
+              !transaction.category || transaction.category === 'Uncategorized'
+                ? this.categorizeTransaction(transaction.description ?? '')
+                : transaction.category,
+            accountId,
+            ...(transaction.createdAt && {
+              createdAt: new Date(transaction.createdAt),
+            }),
+          },
+        });
+        succeeded++;
+      } catch {
+        failed++;
+      }
+    }
+
+    return { message: 'Bulk import complete', succeeded, failed };
   }
 
   async getAllTransactions(
@@ -117,4 +164,20 @@ export class TransactionsService {
         .filter(Boolean),
     };
   }
+
+  categorizeTransaction = (description: string): string => {
+    console.log('categorizing:', description);
+    const upper = description.toUpperCase();
+
+    for (const [category, keywords] of Object.entries(categoryKeywords)) {
+      if (keywords.some((keyword) => upper.includes(keyword))) {
+        console.log(
+          `category: ${category}, description: ${upper}, due to keyword ${keywords.find((keyword) => upper.includes(keyword))}`,
+        );
+        return category;
+      }
+    }
+
+    return 'Uncategorized';
+  };
 }

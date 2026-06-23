@@ -12,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import UpdateAccountForm from "../forms/update-account-form";
 import {

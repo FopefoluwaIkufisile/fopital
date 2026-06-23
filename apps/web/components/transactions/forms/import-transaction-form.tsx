@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/context/auth-context";
 import { getAllAccounts } from "@/lib/api/accounts";
+import {
+  detectBankFormat,
+  normalizeFopital,
+  normalizeRBC,
+  normalizeScotia,
+} from "@/lib/helpers/bank-adapt";
 
 function ImportTransactionForm({
   close,
@@ -27,6 +33,7 @@ function ImportTransactionForm({
   const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState<string>("");
+  const [totalRows, setTotalRows] = useState(0);
   const [importing, setImporting] = useState(false);
   const [parsedRows, setParsedRows] = useState<any[]>([]);
   const { isInitialized, accessToken } = useAuth();
@@ -38,41 +45,21 @@ function ImportTransactionForm({
   });
   const onSubmit = async () => {
     try {
-      const isRBC = parsedRows[0] && "CAD$" in parsedRows[0];
       setImporting(true);
-      for (const row of parsedRows) {
-        const isRBCFormat = "CAD$" in row;
-        try {
-          const accountId = id ?? selectedAccountId;
-          await api.post(`accounts/${accountId}/transactions`, {
-            description: isRBCFormat
-              ? `${row["Description 1"]} ${row["Description 2"] ?? ""}`.trim().toLocaleLowerCase()
-              : row.Description,
-            amount: isRBCFormat
-              ? Math.abs(parseFloat(row["CAD$"]))
-              : parseFloat(row.Amount),
-            transactionType: isRBCFormat
-              ? parseFloat(row["CAD$"]) < 0
-                ? "EXPENSE"
-                : "INCOME"
-              : row.Type,
-            category: isRBCFormat ? "Uncategorized" : row.Category,
-            createdAt: isRBCFormat
-              ? new Date(row["Transaction Date"]).toISOString()
-              : row.Date
-                ? new Date(row.Date).toISOString()
-                : undefined,
-          });
-        } catch (error) {
-          if (axios.isAxiosError(error)) {
-            setServerError(
-              error.response?.data?.message ?? "Something went wrong",
-            );
-          } else {
-            setServerError("Something went wrong");
-          }
-        }
-      }
+      setTotalRows(parsedRows.length);
+      const format = detectBankFormat(Object.keys(parsedRows[0] ?? {}));
+      const normalizedRows = parsedRows.map((row) =>
+        format === "RBC"
+          ? normalizeRBC(row)
+          : format === "SCOTIA"
+            ? normalizeScotia(row)
+            : normalizeFopital(row),
+      );
+      const accountId = id ?? selectedAccountId;
+      await api.post(`accounts/${accountId}/transactions/bulk`, {
+        transactions: normalizedRows,
+      });
+
       await queryClient.invalidateQueries({ queryKey: ["transactions"] });
       close();
     } catch (error) {
@@ -93,7 +80,11 @@ function ImportTransactionForm({
       className="space-y-4"
     >
       {!id && (
-        <Select onValueChange={setSelectedAccountId} value={selectedAccountId}>
+        <Select
+          onValueChange={setSelectedAccountId}
+          value={selectedAccountId}
+          required
+        >
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Select Account" />
           </SelectTrigger>
@@ -132,6 +123,9 @@ function ImportTransactionForm({
         {parsedRows.length > 0 && (
           <div className="max-h-60 overflow-auto border border-[#1A1A1A] rounded">
             <h1 className="ml-2 text-md mb-2">Preview</h1>
+            <p className="text-sm text-gray-400">
+              {parsedRows.length} transactions found
+            </p>
             <table className="w-full text-sm min-w-125">
               <thead>
                 <tr className="border-b border-[#1A1A1A]">

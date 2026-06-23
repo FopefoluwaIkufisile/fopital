@@ -7,11 +7,15 @@ import {
   Products,
   CountryCode,
 } from 'plaid';
+import { TransactionsService } from '../transactions/transactions.service';
 
 @Injectable()
 export class PlaidService {
   private plaidClient: PlaidApi;
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly transaction: TransactionsService,
+  ) {
     const configuration = new Configuration({
       basePath: PlaidEnvironments[process.env.PLAID_ENV ?? 'sandbox'],
       baseOptions: {
@@ -106,7 +110,12 @@ export class PlaidService {
           description: transaction.merchant_name,
           transactionType: transaction.amount > 0 ? 'EXPENSE' : 'INCOME',
           category:
-            transaction.personal_finance_category?.primary ?? 'Uncategorized',
+            transaction.personal_finance_category?.primary ??
+            (transaction.merchant_name
+              ? this.transaction.categorizeTransaction(
+                  transaction.merchant_name,
+                )
+              : 'UNCATEGORIZED'),
         },
       });
     }

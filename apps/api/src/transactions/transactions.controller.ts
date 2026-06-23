@@ -13,6 +13,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { UseGuards } from '@nestjs/common';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
 import { Throttle } from '@nestjs/throttler';
+import { CreateBulkTransactionDto } from './dto/createbulktransaction.dto';
 
 interface RequestWithUser {
   user: { userId: string; email: string };
@@ -23,7 +24,7 @@ interface RequestWithUser {
 export class TransactionsController {
   constructor(private readonly transactionsservice: TransactionsService) {}
 
-  @Throttle({ default: { limit: 60000, ttl: 60000 } })
+  @Throttle({ default: { limit: 500, ttl: 60000 } })
   @Post('/accounts/:accountId/transactions')
   async createTransaction(
     @Request() req: RequestWithUser,
@@ -31,6 +32,20 @@ export class TransactionsController {
     @Param('accountId') accountId: string,
   ) {
     return this.transactionsservice.create(req.user.userId, accountId, body);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('/accounts/:accountId/transactions/bulk')
+  async createBulkTransaction(
+    @Request() req: RequestWithUser,
+    @Body() body: CreateBulkTransactionDto,
+    @Param('accountId') accountId: string,
+  ) {
+    return this.transactionsservice.createBulkTransactions(
+      req.user.userId,
+      accountId,
+      body,
+    );
   }
 
   @Throttle({ default: { limit: 100, ttl: 60000 } })
