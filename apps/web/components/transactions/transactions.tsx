@@ -3,7 +3,11 @@
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/auth-context";
-import { getAllTransactions } from "@/lib/api/transactions";
+import {
+  getAllTransactions,
+  getCategories,
+  updateTransactionCategory,
+} from "@/lib/api/transactions";
 import { DataTable } from "@/components/transactions/data-table";
 import { columns } from "@/components/transactions/columns";
 import { PaginationComponent } from "@/components/transactions/pagination";
@@ -15,7 +19,7 @@ import { DateRange } from "@/components/transactions/filters/date-range";
 import { ClearAllFilters } from "@/components/transactions/filters/clear-all";
 import { ActiveFilters } from "@/components/transactions/filters/active-filters";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Transaction } from "@/lib/types";
 import {
   Sheet,
@@ -44,6 +48,15 @@ import {
 } from "../ui/dialog";
 import AddTransactionForm from "./forms/add-transaction-form";
 import ImportTransactionForm from "./forms/import-transaction-form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { useQueryClient } from "@tanstack/react-query";
+import { Input } from "../ui/input";
 
 export default function Transactions() {
   const searchParams = useSearchParams();
@@ -53,6 +66,8 @@ export default function Transactions() {
   const [importTransactionOpen, setImportTransactionOpen] = useState(false);
   const [selectedTransaction, setSelectedTransaction] =
     useState<Transaction | null>(null);
+  const [editingCategory, setEditingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
 
   const rawPage = parseInt(searchParams.get("page") ?? "1");
   const page = isNaN(rawPage) || rawPage < 1 ? 1 : rawPage;
@@ -63,6 +78,7 @@ export default function Transactions() {
   const category = searchParams.get("category") ?? undefined;
   const startDate = searchParams.get("startDate") ?? undefined;
   const endDate = searchParams.get("endDate") ?? undefined;
+  const [customCategory, setCustomCategory] = useState(false);
 
   const { data: accounts } = useQuery({
     queryKey: ["account", selectedTransaction?.accountId],
@@ -94,6 +110,14 @@ export default function Transactions() {
       }),
     enabled: isInitialized && !!accessToken,
   });
+
+  const { data: categories } = useQuery({
+    queryKey: ["category"],
+    queryFn: () => getCategories(),
+    enabled: isInitialized && !!accessToken,
+  });
+
+  const queryClient = useQueryClient();
 
   const exportCSV = async () => {
     const allData = await getAllTransactions({
@@ -137,6 +161,11 @@ export default function Transactions() {
       ? "No transactions match your current filters"
       : "No transactions yet";
 
+  useEffect(() => {
+    setEditingCategory(false);
+    setNewCategory("");
+    setCustomCategory(false);
+  }, [selectedTransaction]);
   return (
     <Dialog open={addTransactionOpen} onOpenChange={setAddTransactionOpen}>
       <Dialog
@@ -273,7 +302,79 @@ export default function Transactions() {
               <div className="p-6 space-y-5 border-b">
                 <div className="w-full flex justify-between items-center">
                   <p className="text-lg">Category</p>
-                  <p className="text-lg">{selectedTransaction?.category}</p>
+                  {editingCategory ? (
+                    <div className="flex flex-col gap-2 items-center">
+                      <div className="flex gap-2 items-center">
+                        <Select
+                          value={customCategory ? "other" : newCategory}
+                          onValueChange={(value) => {
+                            if (value === "other") {
+                              setCustomCategory(true);
+                              setNewCategory("");
+                            } else {
+                              setCustomCategory(false);
+                              setNewCategory(value);
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories?.map((cat) => (
+                              <SelectItem key={cat} value={cat}>
+                                {cat}
+                              </SelectItem>
+                            ))}
+                            <SelectItem value="other">
+                              Other (type your own)
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+
+                        <Button
+                          size="sm"
+                          onClick={async () => {
+                            await updateTransactionCategory(
+                              selectedTransaction!.id,
+                              newCategory,
+                            );
+                            setSelectedTransaction(null); //
+                            setEditingCategory(false);
+                            queryClient.invalidateQueries({
+                              queryKey: ["transactions"],
+                            });
+                            queryClient.invalidateQueries({
+                              queryKey: ["category"],
+                            });
+                          }}
+                        >
+                          Save
+                        </Button>
+                      </div>
+                      {customCategory && (
+                        <Input
+                          placeholder="Enter category"
+                          value={newCategory}
+                          onChange={(e) => setNewCategory(e.target.value)}
+                          className="w-40"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <div className="flex gap-2 items-center">
+                      <p className="text-lg">{selectedTransaction?.category}</p>
+                      <Button
+                        className=" cursor-pointer border"
+                        onClick={() => {
+                          setNewCategory(selectedTransaction?.category ?? "");
+                          setEditingCategory(true);
+                        }}
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 <div className="w-full flex justify-between items-center">
                   <p className="text-lg">Account</p>

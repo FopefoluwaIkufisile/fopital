@@ -117,7 +117,7 @@ function ImportTransactionForm({
         </Select>
       )}
       <FieldGroup>
-        {!importing &&!importResult &&  (
+        {!importing && !importResult && (
           <Input
             id="csv-file"
             type="file"
@@ -212,7 +212,7 @@ function ImportTransactionForm({
         <Button
           type="button"
           onClick={onSubmit}
-          disabled={importing || parsedRows.length === 0}
+          disabled={!!importResult || importing || parsedRows.length === 0}
           className="w-full cursor-pointer hover:bg-[#8B1515] h-10"
         >
           {importing ? "Importing..." : "Import Transactions"}

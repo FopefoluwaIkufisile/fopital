@@ -109,7 +109,7 @@ export class TransactionsController {
     return this.transactionsservice.getTransaction(req.user.userId, id);
   }
 
-  @Patch(':id/category')
+  @Patch('/transactions/:id/category')
   async updateCategory(
     @Request() req: RequestWithUser,
     @Param('id') id: string,
