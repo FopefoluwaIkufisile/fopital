@@ -21,6 +21,10 @@ import {
   normalizeFopital,
   normalizeRBC,
   normalizeScotia,
+  normalizePcFinancial,
+  normalizeBMO,
+  normalizeWealthsimple,
+  NormalizedTransaction,
 } from "@/lib/helpers/bank-adapt";
 
 function ImportTransactionForm({
@@ -56,14 +60,23 @@ function ImportTransactionForm({
   const onSubmit = async () => {
     try {
       setImporting(true);
+      console.log(Object.keys(parsedRows[0]));
       const format = detectBankFormat(Object.keys(parsedRows[0] ?? {}));
-      const normalizedRows = parsedRows.map((row) =>
-        format === "RBC"
-          ? normalizeRBC(row)
-          : format === "SCOTIA"
-            ? normalizeScotia(row)
-            : normalizeFopital(row),
-      );
+      const normalizedRows = parsedRows
+        .map((row) =>
+          format === "RBC"
+            ? normalizeRBC(row)
+            : format === "SCOTIA"
+              ? normalizeScotia(row)
+              : format === "PCFINANCIAL"
+                ? normalizePcFinancial(row)
+                : format === "BMO"
+                  ? normalizeBMO(row)
+                  : format === "WS"
+                    ? normalizeWealthsimple(row)
+                    : normalizeFopital(row),
+        )
+        .filter((row): row is NormalizedTransaction => row !== null);
       const accountId = id ?? selectedAccountId;
       const chunks = chunkArray(normalizedRows, 200);
 
@@ -129,7 +142,33 @@ function ImportTransactionForm({
 
               const reader = new FileReader();
               reader.onload = (event) => {
-                const csvText = event.target?.result as string;
+                let csvText = event.target?.result as string;
+
+                // Strip metadata rows for BMO
+                if (csvText.includes("First Bank Card")) {
+                  const lines = csvText.split("\n");
+                  const headerIndex = lines.findIndex((line) =>
+                    line.includes("First Bank Card"),
+                  );
+                  csvText = lines.slice(headerIndex).join("\n");
+                }
+
+                // Strip metadata rows for Wealthsimple
+                if (csvText.includes("transaction_date")) {
+                  const lines = csvText.split("\n");
+                  const headerIndex = lines.findIndex((line) =>
+                    line.includes("transaction_date"),
+                  );
+                  csvText = lines.slice(headerIndex).join("\n");
+                }
+
+                // Strip footer row for Wealthsimple
+                if (csvText.includes("As of")) {
+                  const lines = csvText.split("\n");
+                  csvText = lines
+                    .filter((line) => !line.includes("As of"))
+                    .join("\n");
+                }
                 const result = Papa.parse(csvText, {
                   header: true,
                   skipEmptyLines: true,
@@ -159,29 +198,38 @@ function ImportTransactionForm({
               </thead>
               <tbody>
                 {parsedRows.map((row, i) => {
-                  const isRBC = "CAD$" in row;
+                  const format = detectBankFormat(
+                    Object.keys(parsedRows[0] ?? {}),
+                  );
+                  const normalized =
+                    format === "RBC"
+                      ? normalizeRBC(row)
+                      : format === "SCOTIA"
+                        ? normalizeScotia(row)
+                        : format === "PCFINANCIAL"
+                          ? normalizePcFinancial(row)
+                          : format === "BMO"
+                            ? normalizeBMO(row)
+                            : format === "WS"
+                              ? normalizeWealthsimple(row)
+                              : normalizeFopital(row);
+
+                  if (!normalized) {
+                    return null;
+                  }
+
                   return (
                     <tr key={i} className="border-b border-[#1A1A1A]">
+                      <td className="p-2">{normalized.description}</td>
+                      <td className="p-2">{normalized.amount}</td>
+                      <td className="p-2">{normalized.transactionType}</td>
+                      <td className="p-2">Uncategorized</td>
                       <td className="p-2">
-                        {isRBC
-                          ? `${row["Description 1"]} ${row["Description 2"] ?? ""}`.trim()
-                          : row.Description}
-                      </td>
-                      <td className="p-2">
-                        {isRBC ? row["CAD$"] : row.Amount}
-                      </td>
-                      <td className="p-2">
-                        {isRBC
-                          ? parseFloat(row["CAD$"]) < 0
-                            ? "EXPENSE"
-                            : "INCOME"
-                          : row.Type}
-                      </td>
-                      <td className="p-2">
-                        {isRBC ? "Uncategorized" : row.Category}
-                      </td>
-                      <td className="p-2">
-                        {isRBC ? row["Transaction Date"] : row.Date}
+                        {normalized.createdAt
+                          ? new Date(normalized.createdAt).toLocaleDateString(
+                              "en-CA",
+                            )
+                          : "-"}
                       </td>
                     </tr>
                   );
