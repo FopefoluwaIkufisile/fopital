@@ -1,0 +1,113 @@
+export interface ChartDataItem {
+  name: string;
+  value: number;
+  fill?: string;
+  income?: number;
+  expense?: number;
+}
+
+export interface RechartsPayloadEntry {
+  name?: string;
+  value?: number;
+  color?: string;
+  dataKey?: string | number;
+  payload: ChartDataItem;
+}
+
+export interface CustomTooltipProps {
+  active?: boolean;
+  payload?: RechartsPayloadEntry[];
+  label?: string;
+}
+
+export interface SliceShapeProps {
+  cx: number;
+  cy: number;
+  innerRadius: number;
+  outerRadius: number;
+  startAngle: number;
+  endAngle: number;
+  fill: string;
+  isActive?: boolean;
+}
+
+export const LineChartCustomTooltip = ({
+  active,
+
+  payload,
+}: CustomTooltipProps) => {
+  if (active && payload && payload.length) {
+    const data = payload[0];
+
+    return (
+      <div className="bg-[#161616] border border-[#262626] p-3 rounded-md shadow-2xl text-xs">
+        <p className="text-gray-400 font-medium mb-1">{data?.payload.name}</p>
+
+        <p className="font-semibold text-white">
+          Expenses:{" "}
+          <span className="text-[#A31D1D]">
+            ${(data?.value ?? 0).toLocaleString()}
+          </span>
+        </p>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+export const PieChartCustomTooltip = ({
+  active,
+
+  payload,
+}: CustomTooltipProps) => {
+  if (active && payload && payload.length) {
+    const data = payload[0];
+
+    return (
+      <div className="bg-[#161616] border border-[#262626] p-3 rounded-md shadow-2xl text-xs">
+        <p className="font-semibold text-white mb-1">{data?.name}</p>
+
+        <p className="text-gray-400">
+          Amount:{" "}
+          <span
+            style={{ color: data?.payload.fill || "#white" }}
+            className="font-medium"
+          >
+            ${(data?.value ?? 0).toLocaleString()}
+          </span>
+        </p>
+      </div>
+    );
+  }
+
+  return null;
+};
+
+export const BarChartCustomTooltip = ({
+  active,
+  payload,
+  label,
+}: CustomTooltipProps) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-[#161616] border border-[#262626] p-3 rounded-md shadow-2xl text-xs min-w-35">
+        <p className="text-gray-400 font-medium mb-2">{label}</p>
+        <div className="flex flex-col gap-1.5">
+          {payload.map((item) => (
+            <div
+              key={item.dataKey}
+              className="flex justify-between items-center gap-4"
+            >
+              <span className="capitalize text-gray-300">{item.dataKey}:</span>
+              <span style={{ color: item.color }} className="font-semibold">
+                ${(item.value ?? 0).toLocaleString()}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return null;
+};

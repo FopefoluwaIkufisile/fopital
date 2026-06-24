@@ -17,6 +17,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
+import { LineChartCustomTooltip } from "../shared/custom-tooltip";
 
 function MonthlySpending({ accountId }: { accountId?: string }) {
   const { accessToken, isInitialized } = useAuth();
@@ -72,8 +73,18 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
                 axisLine={{ stroke: "#1A1A1A" }}
                 tickLine={false}
               />
-              <Tooltip />
-              <Line dataKey="value" stroke="#8B1515" type="monotone" />
+              <Tooltip cursor={false} content={<LineChartCustomTooltip />} />
+              <Line
+                dataKey="value"
+                stroke="#8B1515"
+                type="monotone"
+                activeDot={{
+                  r: 6,
+                  fill: "#8B1515",
+                  stroke: "#111111",
+                  strokeWidth: 2,
+                }}
+              />
             </LineChart>
           </ResponsiveContainer>
         )}

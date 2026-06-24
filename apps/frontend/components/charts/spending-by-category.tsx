@@ -6,10 +6,23 @@ import {
 } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Tooltip, Cell, Legend } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Tooltip,
+  Cell,
+  Legend,
+  ResponsiveContainer,
+  Sector,
+} from "recharts";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
+import { useState } from "react";
+import {
+  SliceShapeProps,
+  PieChartCustomTooltip,
+} from "../shared/custom-tooltip";
 
 const COLORS = [
   "#3B82F6", // blue
@@ -51,6 +64,20 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
       value: parseFloat(item._sum.amount),
     })) ?? [];
 
+  const renderSliceShape = (props: SliceShapeProps) => {
+    const { isActive, outerRadius, ...rest } = props;
+
+    return (
+      <Sector
+        {...rest}
+        style={{
+          transition: "all 0.3s ease-in-out",
+          outline: "none",
+        }}
+        outerRadius={isActive ? outerRadius + 8 : outerRadius}
+      />
+    );
+  };
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardContent>
@@ -79,14 +106,14 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
               cy="50%"
               outerRadius={180}
               isAnimationActive={true}
-              activeShape={false}
               style={{ cursor: "pointer" }}
+              shape={renderSliceShape as any}
             >
               {data?.map((entry, index) => (
                 <Cell key={index} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip />
+            <Tooltip cursor={false} content={<PieChartCustomTooltip />} />
             <Legend />
           </PieChart>
         )}

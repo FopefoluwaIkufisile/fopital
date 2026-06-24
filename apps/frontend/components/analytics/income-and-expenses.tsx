@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { ErrorText } from "@/components/ui/error-text";
 import { Skeleton } from "../ui/skeleton";
+import { BarChartCustomTooltip } from "../shared/custom-tooltip";
 
 export function IncomeAndExpenses({ accountId }: { accountId?: string }) {
   const { isInitialized, accessToken } = useAuth();
@@ -51,13 +52,37 @@ export function IncomeAndExpenses({ accountId }: { accountId?: string }) {
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip
-                cursor={{
-                  fill: "transparent",
+                cursor={{ fill: "transparent" }}
+                content={<BarChartCustomTooltip />}
+              />
+              <Bar
+                dataKey="income"
+                fill="#22c55e"
+                barSize={30}
+                radius={[4, 4, 0, 0]}
+                style={{ transition: "all 0.2s ease-in-out" }}
+                activeBar={{
+                  fill: "#22c55e",
+                  opacity: 0.8,
                 }}
               />
-              <Bar dataKey="income" fill="#22c55e" barSize={30} />
-              <Bar dataKey="expense" fill="#8B1515" barSize={30} />
-              <Legend />
+              <Bar
+                dataKey="expense"
+                fill="#8B1515"
+                barSize={30}
+                radius={[4, 4, 0, 0]}
+                style={{ transition: "all 0.2s ease-in-out" }}
+                activeBar={{
+                  fill: "#8B1515",
+                  opacity: 0.8,
+                }}
+              />
+              <Legend
+                verticalAlign="bottom"
+                height={36}
+                iconType="circle"
+                wrapperStyle={{ paddingTop: "20px" }}
+              />
             </BarChart>
           </ResponsiveContainer>
         )}

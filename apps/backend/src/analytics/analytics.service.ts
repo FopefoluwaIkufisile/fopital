@@ -282,4 +282,6 @@ export class AnalyticsService {
       a.year !== b.year ? a.year - b.year : a.month - b.month,
     );
   }
+
+  async getMonthOverMonthCategoryComparison() {}
 }
