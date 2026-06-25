@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  getAccountIncomeAndExpenses,
-  getAllIncomeAndExpenses,
-} from "@/lib/api/analytics";
+import { getIncomeAndExpenses } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/context/auth-context";
@@ -14,22 +11,13 @@ export default function TotalIncome({ accountId }: { accountId?: string }) {
   const currentMonth = new Date().getMonth() + 1;
   const currentYear = new Date().getFullYear();
 
-  const queryFn = accountId
-    ? () =>
-        getAccountIncomeAndExpenses(
-          currentMonth.toString(),
-          currentYear.toString(),
-          accountId,
-        )
-    : () =>
-        getAllIncomeAndExpenses(
-          currentMonth.toString(),
-          currentYear.toString(),
-        );
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: accountId ? ["total-income", accountId] : ["total-income"],
-    queryFn,
+    queryKey: ["total-income", accountId],
+    queryFn: () =>
+      getIncomeAndExpenses(currentMonth.toString(), currentYear.toString(), {
+        accountId,
+      }),
     enabled: isInitialized && !!accessToken,
   });
 

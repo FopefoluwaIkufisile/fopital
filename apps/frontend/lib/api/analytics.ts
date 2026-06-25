@@ -14,68 +14,47 @@ export const getNetWorth = async () => {
 
   return data.netWorth;
 };
-export const getAllIncomeAndExpenses = async (month: string, year: string) => {
-  const result = await api.get<{
-    incomeSum: { _sum: { amount: string } };
-    expenseSum: { _sum: { amount: string } };
-  }>(`/analytics/incomeAndExpense?month=${month}&year=${year}`);
-  const data = result.data;
-
-  return data;
-};
-export const getAccountIncomeAndExpenses = async (
+export const getIncomeAndExpenses = async (
   month: string,
   year: string,
-  accountId: string,
+  params?: { accountId?: string },
 ) => {
+  const url = `/analytics/incomeAndExpense?month=${month}&year=${year}${
+    params?.accountId ? `&accountId=${params.accountId}` : ""
+  }`;
   const result = await api.get<{
     incomeSum: { _sum: { amount: string } };
     expenseSum: { _sum: { amount: string } };
-  }>(
-    `/analytics/account/${accountId}/incomeAndExpense?month=${month}&year=${year}`,
-  );
+  }>(url);
   const data = result.data;
 
   return data;
 };
 
-export const getAllSpendingByCategory = async (month: string, year: string) => {
+export const getSpendingByCategory = async (
+  month: string,
+  year: string,
+  params?: { accountId?: string },
+) => {
+  const url = `/analytics/spendingByCategory?month=${month}&year=${year}${
+    params?.accountId ? `&accountId=${params.accountId}` : ""
+  }`;
   const result = await api.get<{
     categories: { _sum: { amount: string }; category: string }[];
-  }>(`/analytics/spendingByCategory?month=${month}&year=${year}`);
+  }>(url);
   const data = result.data;
 
   return data.categories;
 };
 
-export const getAccountSpendingByCategory = async (
-  month: string,
-  year: string,
-  accountId: string,
-) => {
-  const result = await api.get<{
-    categories: { _sum: { amount: string }; category: string }[];
-  }>(
-    `/analytics/account/${accountId}/spendingByCategory?month=${month}&year=${year}`,
-  );
-  const data = result.data;
-
-  return data.categories;
-};
-
-export const getAllMonthlySpending = async () => {
-  const result = await api.get<
-    { month: number; year: number; expenses: number | string }[]
-  >(`/analytics/monthlySpending`);
-  const data = result.data;
-
-  return data;
-};
-
-export const getAccountMonthlySpending = async (accountId: string) => {
-  const result = await api.get<
-    { month: number; year: number; expenses: number | string }[]
-  >(`/analytics/account/${accountId}/monthlySpending`);
+export const getMonthlySpending = async (params?: { accountId?: string }) => {
+  const url = `/analytics/monthlySpending${
+    params?.accountId ? `?accountId=${params.accountId}` : ""
+  }`;
+  const result =
+    await api.get<{ month: number; year: number; expenses: number | string }[]>(
+      url,
+    );
   const data = result.data;
 
   return data;

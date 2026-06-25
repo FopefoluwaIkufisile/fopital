@@ -5,10 +5,14 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Decimal } from '@prisma/client/runtime/client';
+import { TransactionsService } from '../transactions/transactions.service';
 
 @Injectable()
 export class AnalyticsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly transaction: TransactionsService,
+  ) {}
 
   async getNetWorth(userId: string) {
     const netWorth = await this.prisma.account.aggregate({
@@ -19,7 +23,12 @@ export class AnalyticsService {
     return { netWorth: netWorth._sum.balance ?? 0 };
   }
 
-  async getAllIncomeandExpense(userId: string, month: number, year: number) {
+  async getIncomeandExpense(
+    userId: string,
+    month: number,
+    year: number,
+    accountId?: string,
+  ) {
     const monthNum = Number(month);
     const yearNum = Number(year);
 
@@ -34,6 +43,7 @@ export class AnalyticsService {
         account: { userId },
         transactionType: 'INCOME',
         createdAt: { gte: startDate, lte: endDate },
+        ...(accountId && { accountId }),
       },
       _sum: { amount: true },
     });
@@ -42,6 +52,7 @@ export class AnalyticsService {
         account: { userId },
         transactionType: 'EXPENSE',
         createdAt: { gte: startDate, lte: endDate },
+        ...(accountId && { accountId }),
       },
       _sum: { amount: true },
     });
@@ -49,49 +60,12 @@ export class AnalyticsService {
     return { incomeSum, expenseSum };
   }
 
-  async getAccountIncomeandExpense(
+  async getSpendingByCategory(
     userId: string,
-    accountId: string,
     month: number,
     year: number,
+    accountId?: string,
   ) {
-    const hasAccess = await this.prisma.account.findFirst({
-      where: { userId, id: accountId },
-    });
-
-    if (!hasAccess) {
-      throw new UnauthorizedException('Not allowed!');
-    }
-    const monthNum = Number(month);
-    const yearNum = Number(year);
-
-    if (isNaN(monthNum) || isNaN(yearNum)) {
-      throw new BadRequestException(`Invalid month or year `);
-    }
-    const startDate = new Date(year, month - 1, 1);
-    const endDate = new Date(year, month, 0, 23, 59, 59);
-
-    const incomeSum = await this.prisma.transaction.aggregate({
-      where: {
-        accountId,
-        transactionType: 'INCOME',
-        createdAt: { gte: startDate, lte: endDate },
-      },
-      _sum: { amount: true },
-    });
-    const expenseSum = await this.prisma.transaction.aggregate({
-      where: {
-        accountId,
-        transactionType: 'EXPENSE',
-        createdAt: { gte: startDate, lte: endDate },
-      },
-      _sum: { amount: true },
-    });
-
-    return { incomeSum, expenseSum };
-  }
-
-  async getAllSpendingByCategory(userId: string, month: number, year: number) {
     const startDate = new Date(year, month - 1, 1);
     const endDate = new Date(year, month, 0, 23, 59, 59);
 
@@ -101,35 +75,7 @@ export class AnalyticsService {
         account: { userId },
         transactionType: 'EXPENSE',
         createdAt: { gte: startDate, lte: endDate },
-      },
-      _sum: { amount: true },
-      orderBy: { _sum: { amount: 'desc' } },
-    });
-
-    return { categories };
-  }
-  async getAccountSpendingByCategory(
-    userId: string,
-    accountId: string,
-    month: number,
-    year: number,
-  ) {
-    const hasAccess = await this.prisma.account.findFirst({
-      where: { userId, id: accountId },
-    });
-
-    if (!hasAccess) {
-      throw new UnauthorizedException('Not allowed!');
-    }
-    const startDate = new Date(year, month - 1, 1);
-    const endDate = new Date(year, month, 0, 23, 59, 59);
-
-    const categories = await this.prisma.transaction.groupBy({
-      by: ['category'],
-      where: {
-        accountId,
-        transactionType: 'EXPENSE',
-        createdAt: { gte: startDate, lte: endDate },
+        ...(accountId && { accountId }),
       },
       _sum: { amount: true },
       orderBy: { _sum: { amount: 'desc' } },
@@ -138,7 +84,7 @@ export class AnalyticsService {
     return { categories };
   }
 
-  async getMonthlySpendingOverTime(userId: string) {
+  async getMonthlySpendingOverTime(userId: string, accountId?: string) {
     const results: {
       month: number;
       year: number;
@@ -160,44 +106,7 @@ export class AnalyticsService {
           account: { userId },
           transactionType: 'EXPENSE',
           createdAt: { gte: startDate, lte: endDate },
-        },
-        _sum: { amount: true },
-      });
-
-      results.push({ month, year, expenses: expenses._sum.amount ?? 0 });
-    }
-
-    return results;
-  }
-  async getAccountMonthlySpendingOverTime(userId: string, accountId: string) {
-    const hasAccess = await this.prisma.account.findFirst({
-      where: { userId, id: accountId },
-    });
-
-    if (!hasAccess) {
-      throw new UnauthorizedException('Not allowed!');
-    }
-    const results: {
-      month: number;
-      year: number;
-      expenses: number | string | Decimal;
-    }[] = [];
-
-    for (let i = 5; i >= 0; i--) {
-      const date = new Date();
-      date.setDate(1);
-      date.setMonth(date.getMonth() - i);
-      const month = date.getMonth() + 1;
-      const year = date.getFullYear();
-
-      const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 1);
-
-      const expenses = await this.prisma.transaction.aggregate({
-        where: {
-          accountId,
-          transactionType: 'EXPENSE',
-          createdAt: { gte: startDate, lte: endDate },
+          ...(accountId && { accountId }),
         },
         _sum: { amount: true },
       });
@@ -283,5 +192,46 @@ export class AnalyticsService {
     );
   }
 
-  async getMonthOverMonthCategoryComparison() {}
+  async getMonthOverMonthCategoryComparison(
+    userId: string,
+    accountId?: string,
+  ) {
+    const now = new Date();
+    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+    const thisMonthtransactions = await this.prisma.transaction.findMany({
+      where: {
+        account: { userId },
+        createdAt: { gte: thisMonthStart, lte: now },
+        ...(accountId && { accountId }),
+      },
+      select: {
+        amount: true,
+        transactionType: true,
+        createdAt: true,
+        category: true,
+      },
+    });
+
+    const thisMonthCategories = await this.prisma.transaction.groupBy({
+      by: ['category'],
+    });
+    const lastMonthtransactions = await this.prisma.transaction.findMany({
+      where: {
+        account: { userId },
+        createdAt: { gte: lastMonthStart, lte: lastMonthEnd },
+        ...(accountId && { accountId }),
+      },
+      select: {
+        amount: true,
+        transactionType: true,
+        createdAt: true,
+        category: true,
+      },
+    });
+
+    const categoryPerMonthMap = new Map<string, { month: string }>();
+  }
 }

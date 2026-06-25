@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  getAccountMonthlySpending,
-  getAllMonthlySpending,
-} from "@/lib/api/analytics";
+import { getMonthlySpending } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -21,14 +18,9 @@ import { LineChartCustomTooltip } from "../shared/custom-tooltip";
 
 function MonthlySpending({ accountId }: { accountId?: string }) {
   const { accessToken, isInitialized } = useAuth();
-  const queryFn = accountId
-    ? () => getAccountMonthlySpending(accountId)
-    : () => getAllMonthlySpending();
   const { data, isLoading, error } = useQuery({
-    queryKey: accountId
-      ? ["monthly-spending", accountId]
-      : ["monthly-spending"],
-    queryFn,
+    queryKey: ["monthly-spending", accountId],
+    queryFn: () => getMonthlySpending({ accountId }),
     enabled: isInitialized && !!accessToken,
   });
 

@@ -26,74 +26,44 @@ export class AnalyticsController {
     return this.analyticsService.getNetWorth(req.user.userId);
   }
 
+  @ApiQuery({ name: 'accountId', required: false, type: String })
   @Get('/incomeAndExpense')
-  async getAllIncomeAndExpense(
+  async getIncomeAndExpense(
     @Request() req: RequestWithUser,
     @Query('month') month: string,
     @Query('year') year: string,
+    @Query('accountId') accountId?: string,
   ) {
-    return this.analyticsService.getAllIncomeandExpense(
+    return this.analyticsService.getIncomeandExpense(
       req.user.userId,
       parseInt(month),
       parseInt(year),
+      accountId,
     );
   }
 
-  @Get('/account/:id/incomeAndExpense')
-  async getAccountIncomeAndExpense(
-    @Request() req: RequestWithUser,
-    @Param('id') id: string,
-    @Query('month')
-    month: string,
-    @Query('year') year: string,
-  ) {
-    return this.analyticsService.getAccountIncomeandExpense(
-      req.user.userId,
-      id,
-      parseInt(month),
-      parseInt(year),
-    );
-  }
-
+  @ApiQuery({ name: 'accountId', required: false, type: String })
   @Get('/spendingByCategory')
   async getSpendingByCategory(
     @Request() req: RequestWithUser,
     @Query('month') month: string,
     @Query('year') year: string,
+    @Query('accountId') accountId?: string,
   ) {
-    return this.analyticsService.getAllSpendingByCategory(
+    return this.analyticsService.getSpendingByCategory(
       req.user.userId,
       parseInt(month),
       parseInt(year),
-    );
-  }
-
-  @Get('account/:id/spendingByCategory')
-  async getAccountSpendingByCategory(
-    @Request() req: RequestWithUser,
-    @Param('id') accountId: string,
-    @Query('month') month: string,
-    @Query('year') year: string,
-  ) {
-    return this.analyticsService.getAccountSpendingByCategory(
-      req.user.userId,
       accountId,
-      parseInt(month),
-      parseInt(year),
     );
   }
-
+  @ApiQuery({ name: 'accountId', required: false, type: String })
   @Get('/monthlySpending')
-  async getAllMonthlySpending(@Request() req: RequestWithUser) {
-    return this.analyticsService.getMonthlySpendingOverTime(req.user.userId);
-  }
-
-  @Get('account/:id/monthlySpending')
-  async getAccountMonthlySpending(
+  async getMonthlySpending(
     @Request() req: RequestWithUser,
-    @Param('id') accountId: string,
+    @Query('accountId') accountId?: string,
   ) {
-    return this.analyticsService.getAccountMonthlySpendingOverTime(
+    return this.analyticsService.getMonthlySpendingOverTime(
       req.user.userId,
       accountId,
     );
@@ -111,6 +81,17 @@ export class AnalyticsController {
     @Query('accountId') accountId?: string,
   ) {
     return this.analyticsService.getPastMonthsIncomeAndExpense(
+      req.user.userId,
+      accountId,
+    );
+  }
+  @ApiQuery({ name: 'accountId', required: false, type: String })
+  @Get('/monthByMonthCategory')
+  async getMonthsbyMonthCategories(
+    @Request() req: RequestWithUser,
+    @Query('accountId') accountId?: string,
+  ) {
+    return this.analyticsService.getMonthOverMonthCategoryComparison(
       req.user.userId,
       accountId,
     );
