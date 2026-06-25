@@ -1,7 +1,7 @@
 import { useAuth } from "@/context/auth-context";
 import { getMonthOverMonthCategoryComparison } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
-import React from "react";
+import React, { useState } from "react";
 import {
   ResponsiveContainer,
   XAxis,
@@ -10,19 +10,59 @@ import {
   Legend,
   BarChart,
   Tooltip,
-  Cell,
 } from "recharts";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { BarChartCustomTooltip } from "../shared/custom-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { ErrorText } from "../ui/error-text";
 import { Skeleton } from "../ui/skeleton";
-import { COLORS } from "../charts/spending-by-category";
 
-function MonthByMonthCategory({ accountId }: { accountId?: string }) {
+const months = [
+  { value: "1", label: "January" },
+  { value: "2", label: "February" },
+  { value: "3", label: "March" },
+  { value: "4", label: "April" },
+  { value: "5", label: "May" },
+  { value: "6", label: "June" },
+  { value: "7", label: "July" },
+  { value: "8", label: "August" },
+  { value: "9", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
+function MonthByMonthCategory({
+  accountId,
+  showYearAndMonthFilter = false,
+}: {
+  accountId?: string;
+  showYearAndMonthFilter?: boolean;
+}) {
+  const currentMonth = new Date().getMonth() + 1;
+  const currentYear = new Date().getFullYear();
+
+  const years = Array.from({ length: 5 }, (_, i) =>
+    (currentYear - i).toString(),
+  );
+  const [selectedYear, setSelectedYear] = useState("default");
+  const [selectedMonth, setSelectedMonth] = useState("default");
   const { isInitialized, accessToken } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["monthByMonthCategory", accountId],
-    queryFn: () => getMonthOverMonthCategoryComparison({ accountId }),
+    queryKey: ["monthByMonthCategory", accountId, selectedMonth, selectedYear],
+    queryFn: () =>
+      getMonthOverMonthCategoryComparison({
+        accountId,
+        month:
+          selectedMonth === "default" ? undefined : selectedMonth,
+        year:
+          selectedYear === "default" ? undefined : selectedYear,
+      }),
     enabled: isInitialized && !!accessToken,
   });
 
@@ -42,8 +82,38 @@ function MonthByMonthCategory({ accountId }: { accountId?: string }) {
     </Card>
   ) : (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Month Over Month Category Spending</CardTitle>
+        {showYearAndMonthFilter && (
+          <div className="space-y-4">
+            <Select onValueChange={setSelectedYear} value={selectedYear}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Default (current Year)</SelectItem>
+                {years.map((y) => (
+                  <SelectItem key={y} value={y}>
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select onValueChange={setSelectedMonth} value={selectedMonth}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Default (current Month)</SelectItem>
+                {months.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {m.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </CardHeader>
       <CardContent>
         {error ? (

@@ -22,12 +22,12 @@ function Analytics() {
         </CardContent>
       </Card>
 
-      <IncomeAndExpenses accountId={accountId} />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <SpendingByCategory accountId={accountId} />
-        <MonthlySpending accountId={accountId} />
-      </div>
-      <MonthByMonthCategory accountId={accountId} />
+      <IncomeAndExpenses accountId={accountId} showYearFilter/>
+
+      <SpendingByCategory accountId={accountId} showYearAndMonthFilter />
+      <MonthlySpending accountId={accountId} showYearFilter />
+
+      <MonthByMonthCategory accountId={accountId} showYearAndMonthFilter/>
     </div>
   );
 }

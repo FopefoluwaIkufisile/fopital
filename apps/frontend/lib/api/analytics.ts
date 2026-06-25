@@ -47,14 +47,17 @@ export const getSpendingByCategory = async (
   return data.categories;
 };
 
-export const getMonthlySpending = async (params?: { accountId?: string }) => {
-  const url = `/analytics/monthlySpending${
-    params?.accountId ? `?accountId=${params.accountId}` : ""
-  }`;
-  const result =
-    await api.get<{ month: number; year: number; expenses: number | string }[]>(
-      url,
-    );
+export const getMonthlySpending = async (params?: {
+  accountId?: string;
+  year?: string;
+}) => {
+  const query = new URLSearchParams();
+  if (params?.accountId) query.append("accountId", params.accountId);
+  if (params?.year) query.append("year", params.year);
+
+  const result = await api.get<
+    { month: number; year: number; expenses: number | string }[]
+  >(`/analytics/monthlySpending?${query.toString()}`);
   const data = result.data;
 
   return data;
@@ -71,9 +74,11 @@ export const getBudgetProgress = async () => {
 
 export const getPastMonthsIncomeAndExpense = async (params?: {
   accountId?: string;
+  year?: string;
 }) => {
   const query = new URLSearchParams();
   if (params?.accountId) query.append("accountId", params.accountId);
+  if (params?.year) query.append("year", params.year);
   const result = await api.get<
     {
       month: number;
@@ -90,9 +95,13 @@ export const getPastMonthsIncomeAndExpense = async (params?: {
 
 export const getMonthOverMonthCategoryComparison = async (params?: {
   accountId?: string;
+  year?: string;
+  month?: string;
 }) => {
   const query = new URLSearchParams();
   if (params?.accountId) query.append("accountId", params.accountId);
+  if (params?.year) query.append("year", params.year);
+  if (params?.month) query.append("month", params.month);
   const result = await api.get<
     { category: string; thisMonth: number; lastMonth: number; change: number }[]
   >(`analytics/monthByMonthCategory?${query.toString()}`);

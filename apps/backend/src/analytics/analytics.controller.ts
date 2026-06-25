@@ -58,14 +58,17 @@ export class AnalyticsController {
     );
   }
   @ApiQuery({ name: 'accountId', required: false, type: String })
+  @ApiQuery({ name: 'year', required: false, type: String })
   @Get('/monthlySpending')
   async getMonthlySpending(
     @Request() req: RequestWithUser,
     @Query('accountId') accountId?: string,
+    @Query('year') year?: string,
   ) {
     return this.analyticsService.getMonthlySpendingOverTime(
       req.user.userId,
       accountId,
+      year ? parseInt(year) : undefined,
     );
   }
 
@@ -75,25 +78,34 @@ export class AnalyticsController {
   }
 
   @ApiQuery({ name: 'accountId', required: false, type: String })
+  @ApiQuery({ name: 'year', required: false, type: String })
   @Get('/pastMonthsIncomeAndExpense')
   async getPastMonthsIncomeAndExpense(
     @Request() req: RequestWithUser,
     @Query('accountId') accountId?: string,
+    @Query('year') year?: string,
   ) {
     return this.analyticsService.getPastMonthsIncomeAndExpense(
       req.user.userId,
       accountId,
+      year ? parseInt(year) : undefined,
     );
   }
   @ApiQuery({ name: 'accountId', required: false, type: String })
+  @ApiQuery({ name: 'year', required: false, type: String })
+  @ApiQuery({ name: 'month', required: false, type: String })
   @Get('/monthByMonthCategory')
   async getMonthsbyMonthCategories(
     @Request() req: RequestWithUser,
     @Query('accountId') accountId?: string,
+    @Query('year') year?: string,
+    @Query('month') month?: string,
   ) {
     return this.analyticsService.getMonthOverMonthCategoryComparison(
       req.user.userId,
       accountId,
+      month ? parseInt(month) : undefined,
+      year ? parseInt(year) : undefined,
     );
   }
 }

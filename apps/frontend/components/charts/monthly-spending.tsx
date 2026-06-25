@@ -4,7 +4,7 @@ import { getMonthlySpending } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  AreaChart, // Changed from LineChart to AreaChart for the premium gradient feel
+  AreaChart,
   Area,
   XAxis,
   YAxis,
@@ -16,12 +16,36 @@ import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
 import { LineChartCustomTooltip } from "../shared/custom-tooltip";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { useState } from "react";
 
-function MonthlySpending({ accountId }: { accountId?: string }) {
+function MonthlySpending({
+  accountId,
+  showYearFilter = false,
+}: {
+  accountId?: string;
+  showYearFilter?: boolean;
+}) {
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 5 }, (_, i) =>
+    (currentYear - i).toString(),
+  );
+
+  const [selectedYear, setSelectedYear] = useState("default");
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["monthly-spending", accountId],
-    queryFn: () => getMonthlySpending({ accountId }),
+    queryKey: ["monthly-spending", accountId, selectedYear],
+    queryFn: () =>
+      getMonthlySpending({
+        accountId,
+        year: selectedYear === "all" ? undefined : selectedYear,
+      }),
     enabled: isInitialized && !!accessToken,
   });
 
@@ -39,10 +63,25 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
     </Card>
   ) : (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader className="w-full">
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-center">Monthly Spending</CardTitle>
+        {showYearFilter && (
+          <Select onValueChange={setSelectedYear} value={selectedYear}>
+            <SelectTrigger className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">Default (Past six months)</SelectItem>
+              {years.map((y) => (
+                <SelectItem key={y} value={y}>
+                  {y}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </CardHeader>
-      <CardContent className="w-full h-125 flex justify-center items-center">
+      <CardContent className="w-full h-125 flex justify-center items-center relative">
         {error ? (
           <ErrorText error="Failed to Load Line Chart" />
         ) : data === null ||
@@ -54,7 +93,7 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
             <AreaChart
               data={chartData}
               className="cursor-pointer"
-              margin={{ top: 10, right: 10, left: -10, bottom: 0 }} 
+              margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
             >
               <defs>
                 <linearGradient
@@ -87,6 +126,7 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
                 axisLine={{ stroke: "#1A1A1A" }}
                 tickLine={false}
                 tickFormatter={(val) => `$${val}`}
+                width={70}
               />
               <Tooltip cursor={false} content={<LineChartCustomTooltip />} />
 
@@ -96,8 +136,8 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
                 stroke="#8B1515"
                 strokeWidth={2}
                 fillOpacity={1}
-                fill="url(#spendingGradient)" 
-                dot={true} 
+                fill="url(#spendingGradient)"
+                dot={true}
                 activeDot={{
                   r: 5,
                   fill: "#8B1515",

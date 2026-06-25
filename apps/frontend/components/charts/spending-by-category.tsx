@@ -19,6 +19,14 @@ import {
   SliceShapeProps,
   PieChartCustomTooltip,
 } from "../shared/custom-tooltip";
+import { useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 
 export const COLORS = [
   "#3B82F6", // blue
@@ -29,16 +37,45 @@ export const COLORS = [
   "#06B6D4", // cyan
 ];
 
-function SpendingByCategory({ accountId }: { accountId?: string }) {
+const months = [
+  { value: "1", label: "January" },
+  { value: "2", label: "February" },
+  { value: "3", label: "March" },
+  { value: "4", label: "April" },
+  { value: "5", label: "May" },
+  { value: "6", label: "June" },
+  { value: "7", label: "July" },
+  { value: "8", label: "August" },
+  { value: "9", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
+
+function SpendingByCategory({
+  accountId,
+  showYearAndMonthFilter = false,
+}: {
+  accountId?: string;
+  showYearAndMonthFilter?: boolean;
+}) {
   const currentMonth = new Date().getMonth() + 1;
   const currentYear = new Date().getFullYear();
+
+  const years = Array.from({ length: 5 }, (_, i) =>
+    (currentYear - i).toString(),
+  );
+  const [selectedYear, setSelectedYear] = useState("default");
+  const [selectedMonth, setSelectedMonth] = useState("default");
   const { accessToken, isInitialized } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["spending-by-category", accountId, currentMonth, currentYear],
+    queryKey: ["spending-by-category", accountId, selectedMonth, selectedYear],
     queryFn: () =>
-      getSpendingByCategory(currentMonth.toString(), currentYear.toString(), {
-        accountId,
-      }),
+      getSpendingByCategory(
+        selectedMonth === "default" ? currentMonth.toString() : selectedMonth,
+        selectedYear === "default" ? currentYear.toString() : selectedYear,
+        { accountId },
+      ),
     enabled: isInitialized && !!accessToken,
   });
 
@@ -71,10 +108,40 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
     </Card>
   ) : (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader className="w-full">
+      <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="text-center">
           This Month's Spending by Category
         </CardTitle>
+        {showYearAndMonthFilter && (
+          <div className="space-y-4">
+            <Select onValueChange={setSelectedYear} value={selectedYear}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Default (current Year)</SelectItem>
+                {years.map((y) => (
+                  <SelectItem key={y} value={y}>
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select onValueChange={setSelectedMonth} value={selectedMonth}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Default (current Month)</SelectItem>
+                {months.map((m) => (
+                  <SelectItem key={m.value} value={m.value}>
+                    {m.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="w-full h-125 flex justify-center items-center">
         {error ? (
