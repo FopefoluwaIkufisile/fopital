@@ -58,10 +58,11 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
           transition: "all 0.3s ease-in-out",
           outline: "none",
         }}
-        outerRadius={isActive ? outerRadius + 8 : outerRadius}
+        outerRadius={isActive ? outerRadius + 6 : outerRadius}
       />
     );
   };
+
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardContent>
@@ -69,37 +70,52 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
       </CardContent>
     </Card>
   ) : (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white flex items-center">
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader className="w-full">
-        <CardTitle className="text-center ">
-          This months Spending by Category
+        <CardTitle className="text-center">
+          This Month's Spending by Category
         </CardTitle>
       </CardHeader>
       <CardContent className="w-full h-125 flex justify-center items-center">
         {error ? (
           <ErrorText error="Failed to Load Pie Chart" />
-        ) : data === null || data?.length === 0 ? (
+        ) : chartData.length === 0 ? (
           <ErrorText error="Not enough data to view Chart" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart className="cursor-pointer" >
+            <PieChart className="cursor-pointer">
               <Pie
                 data={chartData}
                 dataKey="value"
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                outerRadius={180}
+                innerRadius={85}
+                outerRadius={120}
+                paddingAngle={3}
                 isAnimationActive={true}
                 style={{ cursor: "pointer" }}
                 shape={renderSliceShape as any}
               >
-                {data?.map((entry, index) => (
-                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                {chartData.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={COLORS[index % COLORS.length]}
+                    stroke="#111111"
+                    strokeWidth={2}
+                  />
                 ))}
               </Pie>
               <Tooltip cursor={false} content={<PieChartCustomTooltip />} />
-              <Legend />
+              <Legend
+                height={40}
+                iconType="circle"
+                iconSize={8}
+                wrapperStyle={{
+                  fontSize: "12px",
+                  color: "#9CA3AF",
+                }}
+              />
             </PieChart>
           </ResponsiveContainer>
         )}
