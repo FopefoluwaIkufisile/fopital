@@ -4,6 +4,7 @@ export interface ChartDataItem {
   fill?: string;
   income?: number;
   expense?: number;
+  change?: number;
 }
 
 export interface RechartsPayloadEntry {
@@ -105,6 +106,21 @@ export const BarChartCustomTooltip = ({
               </span>
             </div>
           ))}
+          {payload[0]?.payload.change !== undefined && (
+            <div className="flex justify-between items-center gap-4 mt-1 pt-1 border-t border-[#262626]">
+              <span className="text-gray-300">Change:</span>
+              <span
+                className={
+                  payload[0].payload.change > 0
+                    ? "text-red-400 font-semibold"
+                    : "text-green-400 font-semibold"
+                }
+              >
+                {payload[0].payload.change > 0 ? "+" : ""}
+                {payload[0].payload.change}%
+              </span>
+            </div>
+          )}
         </div>
       </div>
     );

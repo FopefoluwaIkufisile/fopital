@@ -3,7 +3,15 @@
 import { getSpendingByCategory } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PieChart, Pie, Tooltip, Cell, Legend, Sector } from "recharts";
+import {
+  PieChart,
+  Pie,
+  Tooltip,
+  Cell,
+  Legend,
+  Sector,
+  ResponsiveContainer,
+} from "recharts";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorText } from "@/components/ui/error-text";
@@ -12,7 +20,7 @@ import {
   PieChartCustomTooltip,
 } from "../shared/custom-tooltip";
 
-const COLORS = [
+export const COLORS = [
   "#3B82F6", // blue
   "#10B981", // emerald
   "#F59E0B", // amber
@@ -67,31 +75,33 @@ function SpendingByCategory({ accountId }: { accountId?: string }) {
           This months Spending by Category
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="w-full h-125 flex justify-center items-center">
         {error ? (
           <ErrorText error="Failed to Load Pie Chart" />
         ) : data === null || data?.length === 0 ? (
           <ErrorText error="Not enough data to view Chart" />
         ) : (
-          <PieChart width={500} height={500} className="cursor-pointer">
-            <Pie
-              data={chartData}
-              dataKey="value"
-              nameKey="name"
-              cx="50%"
-              cy="50%"
-              outerRadius={180}
-              isAnimationActive={true}
-              style={{ cursor: "pointer" }}
-              shape={renderSliceShape as any}
-            >
-              {data?.map((entry, index) => (
-                <Cell key={index} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip cursor={false} content={<PieChartCustomTooltip />} />
-            <Legend />
-          </PieChart>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart className="cursor-pointer" >
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={180}
+                isAnimationActive={true}
+                style={{ cursor: "pointer" }}
+                shape={renderSliceShape as any}
+              >
+                {data?.map((entry, index) => (
+                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip cursor={false} content={<PieChartCustomTooltip />} />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
         )}
       </CardContent>
     </Card>

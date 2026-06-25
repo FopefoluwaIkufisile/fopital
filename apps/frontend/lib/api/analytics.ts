@@ -87,3 +87,17 @@ export const getPastMonthsIncomeAndExpense = async (params?: {
 
   return data;
 };
+
+export const getMonthOverMonthCategoryComparison = async (params?: {
+  accountId?: string;
+}) => {
+  const query = new URLSearchParams();
+  if (params?.accountId) query.append("accountId", params.accountId);
+  const result = await api.get<
+    { category: string; thisMonth: number; lastMonth: number; change: number }[]
+  >(`analytics/monthByMonthCategory?${query.toString()}`);
+
+  const data = result.data;
+
+  return data;
+};

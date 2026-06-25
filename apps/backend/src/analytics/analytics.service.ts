@@ -201,37 +201,55 @@ export class AnalyticsService {
     const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
 
-    const thisMonthtransactions = await this.prisma.transaction.findMany({
+    const thisMonthCategories = await this.prisma.transaction.groupBy({
+      by: ['category'],
       where: {
         account: { userId },
+        transactionType: 'EXPENSE',
         createdAt: { gte: thisMonthStart, lte: now },
         ...(accountId && { accountId }),
       },
-      select: {
-        amount: true,
-        transactionType: true,
-        createdAt: true,
-        category: true,
-      },
+      _sum: { amount: true },
     });
 
-    const thisMonthCategories = await this.prisma.transaction.groupBy({
+    const lastMonthCategories = await this.prisma.transaction.groupBy({
       by: ['category'],
-    });
-    const lastMonthtransactions = await this.prisma.transaction.findMany({
       where: {
         account: { userId },
+        transactionType: 'EXPENSE',
         createdAt: { gte: lastMonthStart, lte: lastMonthEnd },
         ...(accountId && { accountId }),
       },
-      select: {
-        amount: true,
-        transactionType: true,
-        createdAt: true,
-        category: true,
-      },
+      _sum: { amount: true },
     });
+    const allCategories = new Set([
+      ...thisMonthCategories.map((t) => t.category),
+      ...lastMonthCategories.map((t) => t.category),
+    ]);
 
-    const categoryPerMonthMap = new Map<string, { month: string }>();
+    return Array.from(allCategories)
+      .map((category) => {
+        const thisMonthAmount = Number(
+          thisMonthCategories.find((t) => t.category === category)?._sum
+            .amount ?? 0,
+        );
+        const lastMonthAmount = Number(
+          lastMonthCategories.find((t) => t.category === category)?._sum
+            .amount ?? 0,
+        );
+
+        const change =
+          lastMonthAmount === 0
+            ? 100
+            : ((thisMonthAmount - lastMonthAmount) / lastMonthAmount) * 100;
+
+        return {
+          category,
+          thisMonth: thisMonthAmount,
+          lastMonth: lastMonthAmount,
+          change: Math.round(change * 10) / 10,
+        };
+      })
+      .sort((a, b) => b.thisMonth - a.thisMonth);
   }
 }

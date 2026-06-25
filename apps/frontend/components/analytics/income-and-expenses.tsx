@@ -65,6 +65,7 @@ export function IncomeAndExpenses({ accountId }: { accountId?: string }) {
                   fill: "#22c55e",
                   opacity: 0.8,
                 }}
+                name={"Income"}
               />
               <Bar
                 dataKey="expense"
@@ -76,6 +77,7 @@ export function IncomeAndExpenses({ accountId }: { accountId?: string }) {
                   fill: "#8B1515",
                   opacity: 0.8,
                 }}
+                  name={"Expense"}
               />
               <Legend
                 verticalAlign="bottom"

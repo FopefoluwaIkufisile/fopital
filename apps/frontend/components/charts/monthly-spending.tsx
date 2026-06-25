@@ -4,12 +4,13 @@ import { getMonthlySpending } from "@/lib/api/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  LineChart,
-  Line,
+  AreaChart, // Changed from LineChart to AreaChart for the premium gradient feel
+  Area,
   XAxis,
   YAxis,
   ResponsiveContainer,
   Tooltip,
+  CartesianGrid,
 } from "recharts";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +30,7 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
       name: `${item.month}/${item.year}`,
       value: parseFloat(item.expenses.toString()),
     })) ?? [];
+
   return isLoading ? (
     <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardContent>
@@ -36,11 +38,11 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
       </CardContent>
     </Card>
   ) : (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white flex items-center">
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
       <CardHeader className="w-full">
-        <CardTitle className="text-center ">Monthly Spending</CardTitle>
+        <CardTitle className="text-center">Monthly Spending</CardTitle>
       </CardHeader>
-      <CardContent className="w-full h-125 ">
+      <CardContent className="w-full h-125 flex justify-center items-center">
         {error ? (
           <ErrorText error="Failed to Load Line Chart" />
         ) : data === null ||
@@ -49,35 +51,61 @@ function MonthlySpending({ accountId }: { accountId?: string }) {
           <ErrorText error="Not enough data to view Chart" />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+            <AreaChart
               data={chartData}
               className="cursor-pointer"
-              style={{ cursor: "pointer" }}
+              margin={{ top: 10, right: 10, left: -10, bottom: 0 }} 
             >
+              <defs>
+                <linearGradient
+                  id="spendingGradient"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="5%" stopColor="#8B1515" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#8B1515" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#1A1A1A"
+                vertical={false}
+              />
+
               <XAxis
                 dataKey="name"
                 tick={{ fill: "#9CA3AF" }}
                 axisLine={{ stroke: "#1A1A1A" }}
                 tickLine={false}
+                dy={10}
               />
               <YAxis
                 tick={{ fill: "#9CA3AF" }}
                 axisLine={{ stroke: "#1A1A1A" }}
                 tickLine={false}
+                tickFormatter={(val) => `$${val}`}
               />
               <Tooltip cursor={false} content={<LineChartCustomTooltip />} />
-              <Line
+
+              <Area
+                type="monotone"
                 dataKey="value"
                 stroke="#8B1515"
-                type="monotone"
+                strokeWidth={2}
+                fillOpacity={1}
+                fill="url(#spendingGradient)" 
+                dot={true} 
                 activeDot={{
-                  r: 6,
+                  r: 5,
                   fill: "#8B1515",
                   stroke: "#111111",
                   strokeWidth: 2,
                 }}
               />
-            </LineChart>
+            </AreaChart>
           </ResponsiveContainer>
         )}
       </CardContent>
