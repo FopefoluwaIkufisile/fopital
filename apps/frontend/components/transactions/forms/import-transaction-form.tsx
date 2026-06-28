@@ -60,8 +60,8 @@ function ImportTransactionForm({
   const onSubmit = async () => {
     try {
       setImporting(true);
-      console.log(Object.keys(parsedRows[0]));
       const format = detectBankFormat(Object.keys(parsedRows[0] ?? {}));
+
       const normalizedRows = parsedRows
         .map((row) =>
           format === "RBC"
@@ -93,7 +93,15 @@ function ImportTransactionForm({
       }
       setImportResult(results);
 
-      await queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["recent-transactions", accountId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["monthly-spending", accountId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["spending-by-category", accountId],
+      });
     } catch (error) {
       if (axios.isAxiosError(error)) {
         setServerError(error.response?.data?.message ?? "Something went wrong");
