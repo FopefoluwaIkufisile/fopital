@@ -36,6 +36,7 @@ import * as Joi from 'joi';
           .valid('sandbox', 'development', 'production')
           .default('sandbox'),
         PORT: Joi.number().default(3001),
+        GEMINI_API_KEY: Joi.string().required(),
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 20 }]),

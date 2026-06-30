@@ -1,8 +1,7 @@
-export const categoryKeywords: Record<string, string[]> = {
+export const expenseCategoryKeywords: Record<string, string[]> = {
   Food: [
     'UBER EATS',
     'UBEREATS',
-    'UBERE',
     'DOORDASH',
     'SKIP THE DISHES',
     'SKIPTHEDISHES',
@@ -25,12 +24,6 @@ export const categoryKeywords: Record<string, string[]> = {
     'GRILL',
     'EATERY',
     'BREWING',
-    'HANDY FOODY',
-    'AFV KITCHEN',
-    'JOLLOF',
-    'WINAF',
-    'PANDA TEA',
-    'BOSTON PIZZA',
   ],
   Groceries: [
     'LOBLAW',
@@ -69,15 +62,12 @@ export const categoryKeywords: Record<string, string[]> = {
     'TRANSIT',
     'TTC',
     'GO TRANSIT',
-    ' STM ',
+    'STM',
     'PARKING',
     'PARK',
     'TAXI',
     'LIMOUSINE',
     'COMMUTER',
-    'UBER CANADA',
-    'UBER HOLDINGS',
-    'UBERDIRECT',
   ],
   Entertainment: [
     'NETFLIX',
@@ -96,13 +86,6 @@ export const categoryKeywords: Record<string, string[]> = {
     'YOUTUBE PREMIUM',
     'PRIME VIDEO',
     'APPLE.COM/BILL',
-    'TWITCH',
-    'OPENAI',
-    'CHATGPT',
-    'TRYHACKME',
-    'ELDORADO',
-    'FUTGENIE',
-    'U7BUY',
   ],
   Shopping: [
     'AMAZON',
@@ -126,12 +109,6 @@ export const categoryKeywords: Record<string, string[]> = {
     'ALIEXPRESS',
     'SHEIN',
     'TEMU',
-    'GIANT TIGER',
-    'MICHAELS',
-    'UNIQLO',
-    'URBAN PLANET',
-    'HM CA',
-    'NAMECHEAP',
   ],
   'Bills & Utilities': [
     'BELL',
@@ -153,7 +130,6 @@ export const categoryKeywords: Record<string, string[]> = {
     'POWER',
     'WATER BILL',
     'WASTE MGMT',
-    'MB HYD',
   ],
   Housing: [
     'RENT',
@@ -226,8 +202,16 @@ export const categoryKeywords: Record<string, string[]> = {
     'CANADA PRO',
     'CANADA FPT',
     'TAX REFUND',
-    'E-TRANSFER REQUEST FULFILLED',
-    'DEPOSIT',
   ],
-  Investments: ['WS INVEST', 'WEALTHSIMPLE'],
+};
+
+export const incomeCategoryKeywords: Record<string, string[]> = {
+  Salary: ['PAYROLL', 'PAYSLIP', 'SALARY', 'DIRECT DEPOSIT', 'DIR DEP', 'EDP'],
+  'Government Benefits': ['CANADA PRO', 'CANADA FPT', 'TAX REFUND'],
+  'Transfer Received': [
+    'E-TRANSFER RECEIVED',
+    'E-TRF RCVD',
+    'INTERAC E-TRANSFER RECEIVED',
+    'E-TRANSFER REQUEST FULFILLED',
+  ],
 };

@@ -389,7 +389,8 @@ export const ModelName = {
   Transaction: 'Transaction',
   Budget: 'Budget',
   SavingsGoal: 'SavingsGoal',
-  RefreshTokens: 'RefreshTokens'
+  RefreshTokens: 'RefreshTokens',
+  UserCategoryCorrection: 'UserCategoryCorrection'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -405,7 +406,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "transaction" | "budget" | "savingsGoal" | "refreshTokens"
+    modelProps: "user" | "account" | "transaction" | "budget" | "savingsGoal" | "refreshTokens" | "userCategoryCorrection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -853,6 +854,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserCategoryCorrection: {
+      payload: Prisma.$UserCategoryCorrectionPayload<ExtArgs>
+      fields: Prisma.UserCategoryCorrectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserCategoryCorrectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserCategoryCorrectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>
+        }
+        findFirst: {
+          args: Prisma.UserCategoryCorrectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserCategoryCorrectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>
+        }
+        findMany: {
+          args: Prisma.UserCategoryCorrectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>[]
+        }
+        create: {
+          args: Prisma.UserCategoryCorrectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>
+        }
+        createMany: {
+          args: Prisma.UserCategoryCorrectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserCategoryCorrectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>[]
+        }
+        delete: {
+          args: Prisma.UserCategoryCorrectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>
+        }
+        update: {
+          args: Prisma.UserCategoryCorrectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserCategoryCorrectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserCategoryCorrectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserCategoryCorrectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserCategoryCorrectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserCategoryCorrectionPayload>
+        }
+        aggregate: {
+          args: Prisma.UserCategoryCorrectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserCategoryCorrection>
+        }
+        groupBy: {
+          args: Prisma.UserCategoryCorrectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCategoryCorrectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserCategoryCorrectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserCategoryCorrectionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -970,6 +1045,17 @@ export const RefreshTokensScalarFieldEnum = {
 } as const
 
 export type RefreshTokensScalarFieldEnum = (typeof RefreshTokensScalarFieldEnum)[keyof typeof RefreshTokensScalarFieldEnum]
+
+
+export const UserCategoryCorrectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  merchantPattern: 'merchantPattern',
+  category: 'category',
+  createdAt: 'createdAt'
+} as const
+
+export type UserCategoryCorrectionScalarFieldEnum = (typeof UserCategoryCorrectionScalarFieldEnum)[keyof typeof UserCategoryCorrectionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1194,6 +1280,7 @@ export type GlobalOmitConfig = {
   budget?: Prisma.BudgetOmit
   savingsGoal?: Prisma.SavingsGoalOmit
   refreshTokens?: Prisma.RefreshTokensOmit
+  userCategoryCorrection?: Prisma.UserCategoryCorrectionOmit
 }
 
 /* Types for Logging */

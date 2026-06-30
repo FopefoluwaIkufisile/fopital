@@ -40,6 +40,7 @@ function ImportTransactionForm({
   const [importProgress, setImportProgress] = useState(0);
   const [importResult, setImportResult] = useState<{
     succeeded: number;
+    rejected: number;
   } | null>(null);
   const [importing, setImporting] = useState(false);
   const [parsedRows, setParsedRows] = useState<any[]>([]);
@@ -80,7 +81,7 @@ function ImportTransactionForm({
       const accountId = id ?? selectedAccountId;
       const chunks = chunkArray(normalizedRows, 200);
 
-      const results = { succeeded: 0, failed: 0 };
+      const results = { succeeded: 0, rejected: 0 };
       for (let i = 0; i < chunks.length; i++) {
         const response = await api.post(
           `accounts/${accountId}/transactions/bulk`,
@@ -261,9 +262,14 @@ function ImportTransactionForm({
           </div>
         )}
         {importResult && (
-          <p className="text-sm text-gray-400">
-            {importResult.succeeded} imported
-          </p>
+          <>
+            <p className="text-sm text-gray-400">
+              {importResult.succeeded} imported
+            </p>
+            <p className="text-sm text-gray-400">
+              {importResult.rejected} duplicates found and skipped
+            </p>
+          </>
         )}
         <Button
           type="button"
