@@ -38,15 +38,18 @@ export function DataTable<TData>({
   });
 
   return (
-    <div className="rounded-md border  overflow-hidden">
+    <div className="rounded-lg border border-[#1A1A1A] bg-[#0B0B0B] overflow-hidden">
       <Table>
-        <TableHeader>
+        <TableHeader className="bg-[#141414] border-b border-[#1A1A1A]">
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
+            <TableRow
+              key={headerGroup.id}
+              className="border-b border-[#1A1A1A] hover:bg-transparent"
+            >
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
-                  className=" text-white cursor-pointer"
+                  className="text-zinc-400 font-mono text-xs py-3 h-auto cursor-pointer"
                 >
                   {header.isPlaceholder
                     ? null
@@ -62,11 +65,15 @@ export function DataTable<TData>({
         <TableBody>
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows?.map((row) => (
-              <TableRow key={row.id} onClick={() => onRowClick?.(row.original)}>
+              <TableRow
+                key={row.id}
+                onClick={() => onRowClick?.(row.original)}
+                className="border-b border-[#1A1A1A]/60 hover:bg-[#161616]/50 transition-colors cursor-pointer"
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className=" text-white cursor-pointer"
+                    className="text-zinc-200 py-3 text-sm font-sans"
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
@@ -77,9 +84,9 @@ export function DataTable<TData>({
             <TableRow>
               <TableCell
                 colSpan={columns.length}
-                className="h-24 text-center cursor-pointer"
+                className="h-32 text-center text-zinc-500 font-mono text-sm"
               >
-               {emptyMessage}
+                {emptyMessage}
               </TableCell>
             </TableRow>
           )}

@@ -33,7 +33,7 @@ export function DateRange() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button className="cursor-pointer border border-white bg-transparent">
+        <Button className="cursor-pointer border-input bg-transparent">
           Date-Range
         </Button>
       </PopoverTrigger>

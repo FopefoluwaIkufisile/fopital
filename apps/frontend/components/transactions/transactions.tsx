@@ -86,6 +86,7 @@ export default function Transactions() {
     enabled: isInitialized && !!accessToken && !!selectedTransaction,
   });
 
+  // 1. Current visible paginated page items
   const { data, isLoading, error } = useQuery({
     queryKey: [
       "transactions",
@@ -111,6 +112,31 @@ export default function Transactions() {
     enabled: isInitialized && !!accessToken,
   });
 
+  // 2. NEW: Fetch ALL filtered items for this specific query to calculate true aggregates
+  const { data: queryTotals } = useQuery({
+    queryKey: [
+      "transactions-totals",
+      search,
+      transactionType,
+      accountId,
+      category,
+      startDate,
+      endDate,
+    ],
+    queryFn: () =>
+      getAllTransactions({
+        page: 1,
+        limit: 9999, // Pull everything matching current active filters
+        search,
+        transactionType,
+        accountId,
+        category,
+        startDate,
+        endDate,
+      }),
+    enabled: isInitialized && !!accessToken && !isLoading,
+  });
+
   const { data: categories } = useQuery({
     queryKey: ["category"],
     queryFn: () => getCategories(),
@@ -118,6 +144,29 @@ export default function Transactions() {
   });
 
   const queryClient = useQueryClient();
+
+  // --- Calculate Totals ---
+  // Page Metrics (Current 20 rows)
+  const pageMetrics = (data?.transactions ?? []).reduce(
+    (acc, t) => {
+      const amt = parseFloat(t.amount) || 0;
+      if (t.transactionType === "INCOME") acc.income += amt;
+      if (t.transactionType === "EXPENSE") acc.expense += amt;
+      return acc;
+    },
+    { income: 0, expense: 0 },
+  );
+
+  // Query Metrics (All matching rows across all pages)
+  const queryMetrics = (queryTotals?.transactions ?? []).reduce(
+    (acc, t) => {
+      const amt = parseFloat(t.amount) || 0;
+      if (t.transactionType === "INCOME") acc.income += amt;
+      if (t.transactionType === "EXPENSE") acc.expense += amt;
+      return acc;
+    },
+    { income: 0, expense: 0 },
+  );
 
   const exportCSV = async () => {
     const allData = await getAllTransactions({
@@ -166,6 +215,7 @@ export default function Transactions() {
     setNewCategory("");
     setCustomCategory(false);
   }, [selectedTransaction]);
+
   return (
     <Dialog open={addTransactionOpen} onOpenChange={setAddTransactionOpen}>
       <Dialog
@@ -192,13 +242,13 @@ export default function Transactions() {
             <CardDescription>
               <div className="flex flex-wrap gap-3 items-center text-white">
                 <SearchFilter />
-                <DateRange />
                 <TransactionType />
                 <Accounts />
                 <Category />
                 <ClearAllFilters />
+                <DateRange />
                 <Button
-                  className="cursor-pointer border border-white bg-transparent"
+                  className="cursor-pointer border border-input bg-transparent"
                   onClick={() => exportCSV()}
                   disabled={exporting}
                 >
@@ -207,6 +257,7 @@ export default function Transactions() {
               </div>
             </CardDescription>
           </CardHeader>
+
           <CardContent>
             <div className="space-y-5">
               <div className="space-y-4">
@@ -220,6 +271,80 @@ export default function Transactions() {
                   }
                   emptyMessage={emptyMessage}
                 />
+
+                {/* --- AGGREGATE SUMMARY FOOTER SECTION --- */}
+                {data?.transactions && data.transactions.length > 0 && (
+                  <div className="mt-4 p-4 rounded-md border border-[#1A1A1A] bg-[#141414]/50 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                    {/* Left side: This Page view totals */}
+                    <div className="space-y-1.5">
+                      <p className="text-gray-400 font-semibold border-b border-[#1A1A1A] pb-1">
+                        Page Statistics
+                      </p>
+                      <div className="flex justify-between">
+                        <span>Income:</span>
+                        <span className="text-green-400">
+                          +${pageMetrics.income.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Expenses:</span>
+                        <span className="text-red-400">
+                          -${pageMetrics.expense.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between font-bold border-t border-[#1A1A1A]/50 pt-1">
+                        <span>Net Flow:</span>
+                        <span
+                          className={
+                            pageMetrics.income - pageMetrics.expense >= 0
+                              ? "text-green-400"
+                              : "text-red-400"
+                          }
+                        >
+                          $
+                          {(pageMetrics.income - pageMetrics.expense).toFixed(
+                            2,
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right side: Overall query totals across all pages */}
+                    <div className="space-y-1.5">
+                      <p className="text-gray-400 font-semibold border-b border-[#1A1A1A] pb-1">
+                        Query Totals (All Pages)
+                      </p>
+                      <div className="flex justify-between">
+                        <span>Total Income:</span>
+                        <span className="text-green-400">
+                          +${queryMetrics.income.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Total Expenses:</span>
+                        <span className="text-red-400">
+                          -${queryMetrics.expense.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between font-bold border-t border-[#1A1A1A]/50 pt-1">
+                        <span>Total Net Flow:</span>
+                        <span
+                          className={
+                            queryMetrics.income - queryMetrics.expense >= 0
+                              ? "text-green-400"
+                              : "text-red-400"
+                          }
+                        >
+                          $
+                          {(queryMetrics.income - queryMetrics.expense).toFixed(
+                            2,
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <PaginationComponent
                   currentPage={data?.page ?? 1}
                   totalPages={data?.totalPages ?? 1}
@@ -228,6 +353,7 @@ export default function Transactions() {
             </div>
           </CardContent>
 
+          {/* ... Keep all existing Dialog, Sheet, and internal markup forms exactly as they were ... */}
           <Dialog
             open={addTransactionOpen}
             onOpenChange={setAddTransactionOpen}
@@ -291,10 +417,7 @@ export default function Transactions() {
                     {selectedTransaction &&
                       parseFloat(selectedTransaction?.amount).toLocaleString(
                         "en-CA",
-                        {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        },
+                        { minimumFractionDigits: 2, maximumFractionDigits: 2 },
                       )}
                   </span>
                 </p>
@@ -331,7 +454,6 @@ export default function Transactions() {
                             </SelectItem>
                           </SelectContent>
                         </Select>
-
                         <Button
                           size="sm"
                           onClick={async () => {
@@ -339,7 +461,7 @@ export default function Transactions() {
                               selectedTransaction!.id,
                               newCategory,
                             );
-                            setSelectedTransaction(null); //
+                            setSelectedTransaction(null);
                             setEditingCategory(false);
                             queryClient.invalidateQueries({
                               queryKey: ["transactions"],
@@ -365,7 +487,7 @@ export default function Transactions() {
                     <div className="flex gap-2 items-center">
                       <p className="text-lg">{selectedTransaction?.category}</p>
                       <Button
-                        className=" cursor-pointer border"
+                        className="cursor-pointer border"
                         onClick={() => {
                           setNewCategory(selectedTransaction?.category ?? "");
                           setEditingCategory(true);
@@ -386,11 +508,7 @@ export default function Transactions() {
                     {selectedTransaction &&
                       new Date(selectedTransaction?.createdAt).toLocaleString(
                         "en-CA",
-                        {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        },
+                        { month: "short", day: "numeric", year: "numeric" },
                       )}
                   </p>
                 </div>
@@ -400,17 +518,13 @@ export default function Transactions() {
                     {selectedTransaction &&
                       new Date(selectedTransaction?.createdAt).toLocaleString(
                         "en-CA",
-                        {
-                          hour: "numeric",
-                          minute: "2-digit",
-                          hour12: true,
-                        },
+                        { hour: "numeric", minute: "2-digit", hour12: true },
                       )}
                   </p>
                 </div>
               </div>
               <div className="p-6 space-y-5 border-b">
-                <p className="text-lg"> Transaction Id</p>
+                <p className="text-lg">Transaction Id</p>
                 <p className="text-lg">{selectedTransaction?.id}</p>
               </div>
             </SheetContent>
