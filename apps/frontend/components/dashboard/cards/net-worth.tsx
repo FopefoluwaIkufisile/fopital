@@ -14,25 +14,28 @@ export default function NetWorth() {
     queryFn: async () => getNetWorth(),
     enabled: isInitialized && !!accessToken,
   });
+
   return isLoading ? (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader>
-        <Skeleton className="h-6 w-2/3" />
+    <Card className="w-full bg-card/30 border-border/50 backdrop-blur-xs">
+      <CardHeader className="p-3 pb-0">
+        <Skeleton className="h-4 w-1/3" />
       </CardHeader>
-      <CardContent>
-        <Skeleton className="h-10 w-full" />
+      <CardContent className="p-3 pt-1">
+        <Skeleton className="h-7 w-2/3" />
       </CardContent>
     </Card>
   ) : (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader>
-        <CardTitle>Net Worth</CardTitle>
+    <Card className="w-full bg-card/30 border-border/50 backdrop-blur-xs shadow-xs">
+      <CardHeader className="p-3 pb-0">
+        <CardTitle className="text-sm font-semibold tracking-tight text-muted-foreground">
+          Net Worth
+        </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-3 pt-1">
         {error ? (
-          <ErrorText error={error.message} />
+          <ErrorText error={error.message} className="text-xs" />
         ) : (
-          <p className="text-2xl font-bold">${data}</p>
+          <p className="text-xl font-bold tracking-tight font-sans">${data}</p>
         )}
       </CardContent>
     </Card>

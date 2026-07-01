@@ -22,24 +22,26 @@ export default function TotalExpense({ accountId }: { accountId?: string }) {
   });
 
   return isLoading ? (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader>
-        <Skeleton className="h-6 w-2/3" />
+    <Card className="w-full bg-card/30 border-border/50 backdrop-blur-xs">
+      <CardHeader className="p-3 pb-0">
+        <Skeleton className="h-4 w-1/3" />
       </CardHeader>
-      <CardContent>
-        <Skeleton className="h-10 w-full" />
+      <CardContent className="p-3 pt-1">
+        <Skeleton className="h-7 w-2/3" />
       </CardContent>
     </Card>
   ) : (
-    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
-      <CardHeader>
-        <CardTitle>{accountId ? "Account" : "Total"} Expense</CardTitle>
+    <Card className="w-full bg-card/30 border-border/50 backdrop-blur-xs shadow-xs">
+      <CardHeader className="p-3 pb-2">
+        <CardTitle className="text-sm font-semibold tracking-tight text-muted-foreground">
+          {accountId ? "Account" : "Total"} Expense
+        </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-3 pt-1">
         {error ? (
-          <ErrorText error={error.message} />
+          <ErrorText error={error.message} className="text-xs" />
         ) : (
-          <p className="text-2xl font-bold">
+          <p className="text-xl font-bold tracking-tight font-sans text-red-500">
             ${Number(data?.expenseSum._sum.amount).toFixed(2) ?? 0}
           </p>
         )}
