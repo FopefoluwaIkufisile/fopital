@@ -1,9 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
-import { categoryKeywords } from '../data/category_keywords';
+import {
+  incomeCategoryKeywords,
+  expenseCategoryKeywords,
+} from '../data/category_keywords';
 import { CreateBulkTransactionDto } from './dto/createbulktransaction.dto';
 import * as crypto from 'crypto';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { CategorizeTransactionGeminiDto } from './dto/categorizeTransactionGemini.dto';
 
 @Injectable()
 export class TransactionsService {
@@ -25,7 +30,10 @@ export class TransactionsService {
         amount: dto.amount,
         category:
           !dto.category || dto.category === 'Uncategorized'
-            ? this.categorizeTransaction(dto.description ?? '')
+            ? this.categorizeTransaction(
+                dto.description ?? '',
+                dto.transactionType,
+              )
             : dto.category,
         accountId: accountId,
         ...(dto.createdAt && { createdAt: new Date(dto.createdAt) }),
@@ -51,9 +59,53 @@ export class TransactionsService {
       throw new UnauthorizedException('Not Authorized');
     }
 
-    let succeeded = 0;
+    const userCorrections = await this.prisma.userCategoryCorrection.findMany({
+      where: { userId },
+    });
 
-    for (const transaction of dto.transactions) {
+    const correctionMap = new Map<string, string>();
+    for (const correction of userCorrections) {
+      correctionMap.set(correction.merchantPattern, correction.category);
+    }
+
+    const needsGemini: { index: number; transaction: CreateTransactionDto }[] =
+      [];
+
+    dto.transactions.forEach((t, index) => {
+      const pattern = this.extractMerchantPattern(t.description ?? '');
+      if (!correctionMap.has(pattern)) {
+        needsGemini.push({ index, transaction: t });
+      }
+    });
+
+    let geminiCategories: string[] = [];
+
+    try {
+      const GEMINI_BATCH_SIZE = 100;
+
+      const geminiResults: string[] = [];
+      for (let i = 0; i < needsGemini.length; i += GEMINI_BATCH_SIZE) {
+        const batch = needsGemini.slice(i, i + GEMINI_BATCH_SIZE);
+        const batchTransactions = batch.map((item) => item.transaction);
+        const batchCategories = await this.categorizeTransactionWithGemini(
+          userId,
+          accountId,
+          { transactions: batchTransactions },
+        );
+        geminiResults.push(...batchCategories);
+      }
+      geminiCategories = geminiResults;
+    } catch {
+      geminiCategories = dto.transactions.map((t) =>
+        this.categorizeTransaction(t.description ?? '', t.transactionType),
+      );
+    }
+
+    let succeeded = 0;
+    let rejected = 0;
+    for (let i = 0; i < dto.transactions.length; i++) {
+      const transaction = dto.transactions[i];
+
       const hash = crypto
         .createHash('md5')
         .update(
@@ -65,17 +117,30 @@ export class TransactionsService {
         where: { transactionHash: hash },
       });
 
-      if (existing) continue;
+      if (existing) {
+        rejected++;
+        continue;
+      }
+
+      const pattern = this.extractMerchantPattern(
+        transaction.description ?? '',
+      );
+      const geminiIndex = needsGemini.findIndex((n) => n.index === i);
+
+      const category =
+        correctionMap.get(pattern) ??
+        geminiCategories[geminiIndex] ??
+        this.categorizeTransaction(
+          transaction.description ?? '',
+          transaction.transactionType,
+        );
 
       await this.prisma.transaction.create({
         data: {
           description: transaction.description,
           transactionType: transaction.transactionType,
           amount: transaction.amount,
-          category:
-            !transaction.category || transaction.category === 'Uncategorized'
-              ? this.categorizeTransaction(transaction.description ?? '')
-              : transaction.category,
+          category,
           accountId,
           ...(transaction.createdAt && {
             createdAt: new Date(transaction.createdAt),
@@ -86,7 +151,7 @@ export class TransactionsService {
       succeeded++;
     }
 
-    return { message: 'Bulk import complete', succeeded };
+    return { message: 'Bulk import complete', succeeded, rejected };
   }
 
   async getAllTransactions(
@@ -175,15 +240,18 @@ export class TransactionsService {
     };
   }
 
-  categorizeTransaction = (description: string): string => {
-    console.log('categorizing:', description);
+  categorizeTransaction = (
+    description: string,
+    transactionType: 'INCOME' | 'EXPENSE',
+  ): string => {
     const upper = description.toUpperCase();
+    const keywords =
+      transactionType === 'INCOME'
+        ? incomeCategoryKeywords
+        : expenseCategoryKeywords;
 
-    for (const [category, keywords] of Object.entries(categoryKeywords)) {
-      if (keywords.some((keyword) => upper.includes(keyword))) {
-        console.log(
-          `category: ${category}, description: ${upper}, due to keyword ${keywords.find((keyword) => upper.includes(keyword))}`,
-        );
+    for (const [category, keywordList] of Object.entries(keywords)) {
+      if (keywordList.some((keyword) => upper.includes(keyword))) {
         return category;
       }
     }
@@ -198,9 +266,83 @@ export class TransactionsService {
 
     if (!transaction) throw new UnauthorizedException('Not Authorized');
 
-    return this.prisma.transaction.update({
+    const merchantPattern = this.extractMerchantPattern(
+      transaction.description ?? '',
+    );
+
+    await this.prisma.userCategoryCorrection.upsert({
+      where: { userId_merchantPattern: { userId, merchantPattern } },
+      update: { category },
+      create: { userId, merchantPattern, category },
+    });
+
+    return await this.prisma.transaction.update({
       where: { id },
       data: { category },
     });
+  }
+  async categorizeTransactionWithGemini(
+    userId: string,
+    accountId: string,
+    dto: CategorizeTransactionGeminiDto,
+  ) {
+    const correctAccount = await this.prisma.account.findFirst({
+      where: { userId, id: accountId },
+    });
+
+    if (!correctAccount) {
+      throw new UnauthorizedException('Not Authorized');
+    }
+    const expenseCategories = Object.keys(expenseCategoryKeywords);
+    const incomeCategories = Object.keys(incomeCategoryKeywords);
+
+    const transactions = dto.transactions
+      .map(
+        (transaction, index) =>
+          `${index + 1}. "${transaction.description}" (${transaction.transactionType})`,
+      )
+      .join('\n');
+    const genAi = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+    const model = genAi.getGenerativeModel({ model: 'gemini-3.1-flash-lite' });
+
+    const prompt = `You are categorizing bank transactions for a personal finance app.
+
+Categorize each transaction into exactly one category.
+
+For EXPENSE transactions use only: ${expenseCategories.join(', ')}
+For INCOME transactions use only: ${incomeCategories.join(', ')}, Freelance, Refund, Other Income
+
+
+- "uber canada/ube" or "uber canada/ubereats" → Food (not Transport)
+- "uber ride" or "uber trip" or "lyft" → Transport
+- "eldorado" or "eldorado.gg" or "eldorado market" → Entertainment (it is a gaming marketplace)
+- "e-transfer request fulfilled" → this means YOU fulfilled someone's request = you sent money = EXPENSE, categorize based on context
+- "e-transfer sent" → outgoing payment, categorize as Transfer Sent under expenses
+- "e-transfer received" or "e-transfer request received" → incoming money = INCOME → Transfer Received
+- Never assign expense categories to INCOME transactions
+- Never assign income categories to EXPENSE transactions
+- For "apple.com/bill" make your best guess between Entertainment and Bills & Utilities based on typical Apple services
+- If genuinely unsure, use Uncategorized
+
+Return ONLY a JSON array of strings in the same order as the input. No explanation, no markdown, just the array.
+
+Transactions:
+${transactions}`;
+
+    const result = await model.generateContent(prompt);
+    const text = result.response.text();
+    const clean = text.replace(/```json|```/g, '').trim();
+    const categories = JSON.parse(clean) as string[];
+    return categories;
+  }
+
+  extractMerchantPattern(description: string): string {
+    return description
+      .replace(
+        /^(visa debit purchase|contactless interac purchase|online banking transfer|interac purchase|visa debit correction|visa debit reversal|pos purchase|online purchase|recurring pymnt)\s*[-–]\s*\d+\s*/i,
+        '',
+      )
+      .trim()
+      .toLowerCase();
   }
 }
