@@ -126,41 +126,4 @@ export class TransactionsController {
   async getCategories(@Request() req: RequestWithUser) {
     return this.transactionsservice.getTransactionCategories(req.user.userId);
   }
-
-  @Post('/transaction/test-categorize')
-  async testCategorize(@Request() req: RequestWithUser) {
-    return this.transactionsservice.categorizeTransactionWithGemini(
-      req.user.userId,
-      'test',
-      {
-        transactions: [
-          {
-            description: 'visa debit purchase - 2937 uber canada/ube',
-            transactionType: 'EXPENSE',
-            amount: 23.64,
-          },
-          {
-            description: 'payroll deposit ind. pay. ser.',
-            transactionType: 'INCOME',
-            amount: 632.91,
-          },
-          {
-            description: 'contactless interac purchase - 1605 sobeys #5037',
-            transactionType: 'EXPENSE',
-            amount: 45.0,
-          },
-          {
-            description: 'visa debit purchase - 4067 playstation net',
-            transactionType: 'EXPENSE',
-            amount: 18.99,
-          },
-          {
-            description: 'online banking transfer - 5770',
-            transactionType: 'INCOME',
-            amount: 100,
-          },
-        ] as any,
-      },
-    );
-  }
 }

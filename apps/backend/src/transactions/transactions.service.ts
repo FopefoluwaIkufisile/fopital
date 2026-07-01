@@ -59,20 +59,38 @@ export class TransactionsService {
       throw new UnauthorizedException('Not Authorized');
     }
 
+    const userCorrections = await this.prisma.userCategoryCorrection.findMany({
+      where: { userId },
+    });
+
+    const correctionMap = new Map<string, string>();
+    for (const correction of userCorrections) {
+      correctionMap.set(correction.merchantPattern, correction.category);
+    }
+
+    const needsGemini: { index: number; transaction: CreateTransactionDto }[] =
+      [];
+
+    dto.transactions.forEach((t, index) => {
+      const pattern = this.extractMerchantPattern(t.description ?? '');
+      if (!correctionMap.has(pattern)) {
+        needsGemini.push({ index, transaction: t });
+      }
+    });
+
     let geminiCategories: string[] = [];
 
     try {
       const GEMINI_BATCH_SIZE = 100;
 
       const geminiResults: string[] = [];
-      for (let i = 0; i < dto.transactions.length; i += GEMINI_BATCH_SIZE) {
-        const batch = dto.transactions.slice(i, i + GEMINI_BATCH_SIZE);
+      for (let i = 0; i < needsGemini.length; i += GEMINI_BATCH_SIZE) {
+        const batch = needsGemini.slice(i, i + GEMINI_BATCH_SIZE);
+        const batchTransactions = batch.map((item) => item.transaction);
         const batchCategories = await this.categorizeTransactionWithGemini(
           userId,
           accountId,
-          {
-            transactions: batch,
-          },
+          { transactions: batchTransactions },
         );
         geminiResults.push(...batchCategories);
       }
@@ -104,17 +122,25 @@ export class TransactionsService {
         continue;
       }
 
+      const pattern = this.extractMerchantPattern(
+        transaction.description ?? '',
+      );
+      const geminiIndex = needsGemini.findIndex((n) => n.index === i);
+
+      const category =
+        correctionMap.get(pattern) ??
+        geminiCategories[geminiIndex] ??
+        this.categorizeTransaction(
+          transaction.description ?? '',
+          transaction.transactionType,
+        );
+
       await this.prisma.transaction.create({
         data: {
           description: transaction.description,
           transactionType: transaction.transactionType,
           amount: transaction.amount,
-          category:
-            geminiCategories[i] ??
-            this.categorizeTransaction(
-              transaction.description ?? '',
-              transaction.transactionType,
-            ),
+          category,
           accountId,
           ...(transaction.createdAt && {
             createdAt: new Date(transaction.createdAt),
@@ -240,7 +266,17 @@ export class TransactionsService {
 
     if (!transaction) throw new UnauthorizedException('Not Authorized');
 
-    return this.prisma.transaction.update({
+    const merchantPattern = this.extractMerchantPattern(
+      transaction.description ?? '',
+    );
+
+    await this.prisma.userCategoryCorrection.upsert({
+      where: { userId_merchantPattern: { userId, merchantPattern } },
+      update: { category },
+      create: { userId, merchantPattern, category },
+    });
+
+    return await this.prisma.transaction.update({
       where: { id },
       data: { category },
     });
@@ -298,5 +334,15 @@ ${transactions}`;
     const clean = text.replace(/```json|```/g, '').trim();
     const categories = JSON.parse(clean) as string[];
     return categories;
+  }
+
+  extractMerchantPattern(description: string): string {
+    return description
+      .replace(
+        /^(visa debit purchase|contactless interac purchase|online banking transfer|interac purchase|visa debit correction|visa debit reversal|pos purchase|online purchase|recurring pymnt)\s*[-–]\s*\d+\s*/i,
+        '',
+      )
+      .trim()
+      .toLowerCase();
   }
 }
