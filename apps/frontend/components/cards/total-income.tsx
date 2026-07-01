@@ -22,26 +22,24 @@ export default function TotalIncome({ accountId }: { accountId?: string }) {
   });
 
   return isLoading ? (
-    <Card className="w-full bg-card/30 border-border/50 backdrop-blur-xs">
-      <CardHeader className="p-3 pb-0">
-        <Skeleton className="h-4 w-1/3" />
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
+      <CardHeader>
+        <Skeleton className="h-6 w-2/3" />
       </CardHeader>
-      <CardContent className="p-3 pt-1">
-        <Skeleton className="h-7 w-2/3" />
+      <CardContent>
+        <Skeleton className="h-10 w-full" />
       </CardContent>
     </Card>
   ) : (
-    <Card className="w-full bg-card/30 border-border/50 backdrop-blur-xs shadow-xs">
-      <CardHeader className="p-3 pb-2">
-        <CardTitle className="text-sm font-semibold tracking-tight text-muted-foreground">
-          {accountId ? "Account" : "Total"} Income
-        </CardTitle>
+    <Card className="w-full bg-[#111111] border-[#1A1A1A] text-white">
+      <CardHeader>
+        <CardTitle>{accountId ? "Account" : "Total"} Income</CardTitle>
       </CardHeader>
-      <CardContent className="p-3 pt-1">
+      <CardContent>
         {error ? (
-          <ErrorText error={error.message} className="text-xs" />
+          <ErrorText error={error.message} />
         ) : (
-          <p className="text-xl font-bold tracking-tight font-sans text-emerald-500">
+          <p className="text-2xl font-bold">
             ${data?.incomeSum._sum.amount ?? 0}
           </p>
         )}
