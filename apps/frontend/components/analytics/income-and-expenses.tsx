@@ -21,10 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { ErrorText } from "@/components/ui/error-text";
 import { Skeleton } from "../ui/skeleton";
 import { BarChartCustomTooltip } from "../shared/custom-tooltip";
 import { useState } from "react";
+import { ChartEmptyState } from "../ui/empty-chart";
 
 export function IncomeAndExpenses({
   accountId,
@@ -85,9 +85,13 @@ export function IncomeAndExpenses({
       </CardHeader>
       <CardContent className="w-full h-75 flex justify-center items-center">
         {error ? (
-          <ErrorText error="Failed to Load Bar Chart" />
+          <ChartEmptyState title="Failed to Load Bar Chart" />
         ) : chartData.length === 0 ? (
-          <ErrorText error="Not enough data to view Chart" />
+          <ChartEmptyState
+            title="Not enough data to view Chart"
+            minRecordsRequired={1}
+            currentRecordsCount={0}
+          />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart

@@ -14,7 +14,6 @@ import {
 } from "recharts";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ErrorText } from "@/components/ui/error-text";
 import { LineChartCustomTooltip } from "../shared/custom-tooltip";
 import {
   Select,
@@ -24,6 +23,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { useState } from "react";
+import { ChartEmptyState } from "../ui/empty-chart";
 
 function MonthlySpending({
   accountId,
@@ -83,11 +83,15 @@ function MonthlySpending({
       </CardHeader>
       <CardContent className="w-full h-125 flex justify-center items-center relative">
         {error ? (
-          <ErrorText error="Failed to Load Line Chart" />
+          <ChartEmptyState title="Failed to Load Line Chart" />
         ) : data === null ||
           data?.length === 0 ||
           !data?.some((item) => parseFloat(item.expenses.toString()) > 0) ? (
-          <ErrorText error="Not enough data to view Chart" />
+          <ChartEmptyState
+            title="Not enough data to view Chart"
+            minRecordsRequired={1}
+            currentRecordsCount={0}
+          />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
