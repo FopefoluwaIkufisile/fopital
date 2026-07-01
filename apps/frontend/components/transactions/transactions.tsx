@@ -242,13 +242,13 @@ export default function Transactions() {
             <CardDescription>
               <div className="flex flex-wrap gap-3 items-center text-white">
                 <SearchFilter />
-                <DateRange />
                 <TransactionType />
                 <Accounts />
                 <Category />
                 <ClearAllFilters />
+                <DateRange />
                 <Button
-                  className="cursor-pointer border border-white bg-transparent"
+                  className="cursor-pointer border border-input bg-transparent"
                   onClick={() => exportCSV()}
                   disabled={exporting}
                 >

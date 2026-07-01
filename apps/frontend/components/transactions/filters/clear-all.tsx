@@ -11,7 +11,7 @@ export function ClearAllFilters() {
   return (
     hasFilters ? 
     <Button
-      className="cursor-pointer border border-white bg-transparent"
+      className="cursor-pointer border border-input bg-transparent"
       onClick={() => router.push(pathname)}
     >
       Clear All Filters
