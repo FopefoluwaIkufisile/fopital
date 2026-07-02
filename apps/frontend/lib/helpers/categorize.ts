@@ -1,4 +1,4 @@
-export const categoryKeywords: Record<string, string[]> = {
+export const expenseCategoryKeywords: Record<string, string[]> = {
   Food: [
     "UBER EATS",
     "UBEREATS",
@@ -187,7 +187,7 @@ export const categoryKeywords: Record<string, string[]> = {
     "OVERDRAFT",
     "OVERDRAFT FEE",
     "ANNUAL FEE",
-    "NSF",
+    " NSF ",
   ],
   Income: [
     "PAYROLL",
@@ -205,11 +205,28 @@ export const categoryKeywords: Record<string, string[]> = {
   ],
 };
 
-export const categorizeTransaction = (description: string): string => {
+export const incomeCategoryKeywords: Record<string, string[]> = {
+  Salary: ["PAYROLL", "PAYSLIP", "SALARY", "DIRECT DEPOSIT", "DIR DEP", "EDP"],
+  "Government Benefits": ["CANADA PRO", "CANADA FPT", "TAX REFUND"],
+  "Transfer Received": [
+    "E-TRANSFER RECEIVED",
+    "E-TRF RCVD",
+    "INTERAC E-TRANSFER RECEIVED",
+    "E-TRANSFER REQUEST FULFILLED",
+  ],
+};
+export const categorizeTransaction = (
+  description: string,
+  transactionType: "INCOME" | "EXPENSE",
+): string => {
   const upper = description.toUpperCase();
+  const keywords =
+    transactionType === "INCOME"
+      ? incomeCategoryKeywords
+      : expenseCategoryKeywords;
 
-  for (const [category, keywords] of Object.entries(categoryKeywords)) {
-    if (keywords.some((keyword) => upper.includes(keyword))) {
+  for (const [category, keywordList] of Object.entries(keywords)) {
+    if (keywordList.some((keyword) => upper.includes(keyword))) {
       return category;
     }
   }

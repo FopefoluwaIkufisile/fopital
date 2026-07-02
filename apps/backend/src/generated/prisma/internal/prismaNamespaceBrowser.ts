@@ -56,7 +56,8 @@ export const ModelName = {
   Transaction: 'Transaction',
   Budget: 'Budget',
   SavingsGoal: 'SavingsGoal',
-  RefreshTokens: 'RefreshTokens'
+  RefreshTokens: 'RefreshTokens',
+  UserCategoryCorrection: 'UserCategoryCorrection'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -153,6 +154,17 @@ export const RefreshTokensScalarFieldEnum = {
 } as const
 
 export type RefreshTokensScalarFieldEnum = (typeof RefreshTokensScalarFieldEnum)[keyof typeof RefreshTokensScalarFieldEnum]
+
+
+export const UserCategoryCorrectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  merchantPattern: 'merchantPattern',
+  category: 'category',
+  createdAt: 'createdAt'
+} as const
+
+export type UserCategoryCorrectionScalarFieldEnum = (typeof UserCategoryCorrectionScalarFieldEnum)[keyof typeof UserCategoryCorrectionScalarFieldEnum]
 
 
 export const SortOrder = {

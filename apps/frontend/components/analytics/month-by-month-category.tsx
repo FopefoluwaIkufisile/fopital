@@ -20,8 +20,8 @@ import {
 } from "../ui/select";
 import { BarChartCustomTooltip } from "../shared/custom-tooltip";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { ErrorText } from "../ui/error-text";
 import { Skeleton } from "../ui/skeleton";
+import { ChartEmptyState } from "../ui/empty-chart";
 
 const months = [
   { value: "1", label: "January" },
@@ -58,10 +58,8 @@ function MonthByMonthCategory({
     queryFn: () =>
       getMonthOverMonthCategoryComparison({
         accountId,
-        month:
-          selectedMonth === "default" ? undefined : selectedMonth,
-        year:
-          selectedYear === "default" ? undefined : selectedYear,
+        month: selectedMonth === "default" ? undefined : selectedMonth,
+        year: selectedYear === "default" ? undefined : selectedYear,
       }),
     enabled: isInitialized && !!accessToken,
   });
@@ -117,9 +115,13 @@ function MonthByMonthCategory({
       </CardHeader>
       <CardContent>
         {error ? (
-          <ErrorText error="Failed to Load Line Chart" />
+         <ChartEmptyState title="Failed to Load Line Chart" />
         ) : chartData === null || chartData?.length === 0 ? (
-          <ErrorText error="Not enough data to view Chart" />
+          <ChartEmptyState
+            title="Not enough data to view Chart"
+            minRecordsRequired={1}
+            currentRecordsCount={0}
+          />
         ) : (
           <ResponsiveContainer
             width="100%"

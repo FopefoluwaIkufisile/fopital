@@ -14,7 +14,6 @@ import {
 } from "recharts";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ErrorText } from "@/components/ui/error-text";
 import {
   SliceShapeProps,
   PieChartCustomTooltip,
@@ -27,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { ChartEmptyState } from "../ui/empty-chart";
 
 export const COLORS = [
   "#3B82F6", // blue
@@ -145,9 +145,13 @@ function SpendingByCategory({
       </CardHeader>
       <CardContent className="w-full h-125 flex justify-center items-center">
         {error ? (
-          <ErrorText error="Failed to Load Pie Chart" />
+          <ChartEmptyState title="Failed to Load Pie Chart" />
         ) : chartData.length === 0 ? (
-          <ErrorText error="Not enough data to view Chart" />
+          <ChartEmptyState
+            title="Not enough data to view Chart"
+            minRecordsRequired={1}
+            currentRecordsCount={0}
+          />
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <PieChart className="cursor-pointer">

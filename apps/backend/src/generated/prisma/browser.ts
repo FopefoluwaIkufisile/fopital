@@ -47,3 +47,8 @@ export type SavingsGoal = Prisma.SavingsGoalModel
  * 
  */
 export type RefreshTokens = Prisma.RefreshTokensModel
+/**
+ * Model UserCategoryCorrection
+ * 
+ */
+export type UserCategoryCorrection = Prisma.UserCategoryCorrectionModel

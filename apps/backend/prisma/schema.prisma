@@ -93,3 +93,13 @@ model RefreshTokens {
   revoked Boolean @default(false)
   createdAt DateTime @default(now())
 }
+
+model UserCategoryCorrection {
+  id              String   @id @default(cuid())
+  userId          String
+  merchantPattern String
+  category        String
+  createdAt       DateTime @default(now())
+  
+  @@unique([userId, merchantPattern])
+}

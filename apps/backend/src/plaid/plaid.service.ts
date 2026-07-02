@@ -114,6 +114,7 @@ export class PlaidService {
             (transaction.merchant_name
               ? this.transaction.categorizeTransaction(
                   transaction.merchant_name,
+                  transaction.amount > 0 ? 'EXPENSE' : 'INCOME',
                 )
               : 'UNCATEGORIZED'),
         },
