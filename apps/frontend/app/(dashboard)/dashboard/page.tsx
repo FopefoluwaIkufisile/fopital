@@ -10,7 +10,7 @@ import { Greeting } from "@/components/dashboard/utilities/greeting";
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-4 p-4 max-w-7xl mx-auto w-full text-foreground">
+    <div className="flex flex-col gap-4 p-4  w-full text-foreground">
       <Greeting />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <NetWorth />
