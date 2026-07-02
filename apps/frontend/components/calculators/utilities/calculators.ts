@@ -7,4 +7,10 @@ export const calculatorTools = [
     url: "/calculators/compound-interest",
     icon: Calculator,
   },
+  {
+    title: "Saving Goals Calculator",
+    description: "description about saving goals calculator",
+    url: "/calculators/savings-goal",
+    icon: Calculator,
+  },
 ];
