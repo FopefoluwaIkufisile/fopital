@@ -5,6 +5,10 @@ export interface ChartDataItem {
   income?: number;
   expense?: number;
   change?: number;
+  total?: number;
+  year?: number;
+  principal?: number;
+  label?: string;
 }
 
 export interface RechartsPayloadEntry {
@@ -121,6 +125,57 @@ export const BarChartCustomTooltip = ({
               </span>
             </div>
           )}
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
+export const CompoundInterestCustomTooltip = ({
+  active,
+  payload,
+  label,
+}: CustomTooltipProps) => {
+  if (active && payload && payload.length > 0) {
+    const rawData = payload[0]?.payload ?? ({} as ChartDataItem);
+
+    const total = rawData.total ?? 0;
+    const principal = rawData.principal ?? 0;
+    const interest = total - principal;
+
+    const isLoss = total < principal;
+
+    return (
+      <div className="bg-[#161616] border border-[#262626] p-3 rounded-md shadow-2xl text-xs min-w-48 flex flex-col gap-2">
+        <p className="text-gray-400 font-medium border-b border-[#262626] pb-1.5">
+          {label || rawData.year || rawData.name || ""}
+        </p>
+
+        <div className="flex flex-col gap-1">
+          <div className="flex justify-between items-center gap-4">
+            <span className="text-gray-400">Net Principal:</span>
+            <span className="font-semibold text-gray-200">
+              ${principal.toLocaleString("en-CA")}
+            </span>
+          </div>
+          <div className="flex justify-between items-center gap-4">
+            <span className="text-gray-400">Total Interest:</span>
+            <span
+              className={`font-semibold ${isLoss ? "text-red-400" : "text-emerald-400"}`}
+            >
+              {isLoss ? "-" : ""}${Math.abs(interest).toLocaleString("en-CA")}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex justify-between items-center gap-4 pt-1.5 border-t border-[#262626]">
+          <span className="text-gray-200 font-medium">Balance:</span>
+          <span
+            className={`font-bold ${isLoss ? "text-red-400" : "text-white"}`}
+          >
+            ${total.toLocaleString("en-CA")}
+          </span>
         </div>
       </div>
     );
