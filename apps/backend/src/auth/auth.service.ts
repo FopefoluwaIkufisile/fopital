@@ -8,7 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { UpdateDto } from './dto/update.dto';
+import { GoogleRegisterDto } from './dto/register.google.dto';
 
 @Injectable()
 export class AuthService {
@@ -40,6 +40,25 @@ export class AuthService {
 
     return { message: 'User Created', id: user.id };
   }
+  async findOrCreateGoogleUser(dto: GoogleRegisterDto) {
+    const exists = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (exists) {
+      return exists;
+    }
+
+    const user = await this.prisma.user.create({
+      data: {
+        email: dto.email,
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+      },
+    });
+
+    return user;
+  }
 
   async login(dto: LoginDto) {
     const userExists = await this.prisma.user.findUnique({
@@ -48,6 +67,12 @@ export class AuthService {
 
     if (!userExists) {
       throw new UnauthorizedException('Invalid Credentials');
+    }
+
+    if (!userExists.hashedPassword) {
+      throw new UnauthorizedException(
+        'Invalid Credentials or try to sign in with Google.',
+      );
     }
 
     const passwordMatch = await bcrypt.compare(
@@ -59,37 +84,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid Credentials');
     }
 
-    await this.prisma.refreshTokens.deleteMany({
-      where: { userId: userExists.id },
-    });
-
-    const payload = {
-      sub: userExists.id,
-      email: userExists.email,
-      username: userExists.username,
-      firstname: userExists.firstName,
-    };
-
-    const accessToken = this.jwt.sign(payload);
-
-    const refreshToken = this.jwt.sign(payload, {
-      secret: process.env.JWT_REFRESH_SECRET,
-      expiresIn: '7d',
-    });
-
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const token = await this.prisma.refreshTokens.create({
-      data: {
-        userId: userExists.id,
-        token: refreshToken,
-        expiresAt: expiresAt,
-      },
-    });
-
-    return { accessToken, refreshToken };
+    return this.generateTokens(userExists);
   }
 
   async refresh(token: string) {
@@ -143,5 +138,36 @@ export class AuthService {
     });
 
     return { message: 'Logout Successful' };
+  }
+
+  async generateTokens(user: {
+    id: string;
+    email: string;
+    username: string | null;
+    firstName: string;
+  }) {
+    await this.prisma.refreshTokens.deleteMany({ where: { userId: user.id } });
+
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      username: user.username,
+      firstname: user.firstName,
+    };
+
+    const accessToken = this.jwt.sign(payload);
+    const refreshToken = this.jwt.sign(payload, {
+      secret: process.env.JWT_REFRESH_SECRET,
+      expiresIn: '7d',
+    });
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await this.prisma.refreshTokens.create({
+      data: { userId: user.id, token: refreshToken, expiresAt },
+    });
+
+    return { accessToken, refreshToken };
   }
 }

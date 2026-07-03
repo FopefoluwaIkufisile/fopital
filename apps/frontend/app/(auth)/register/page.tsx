@@ -20,6 +20,7 @@ import axios from "axios";
 import { LeftWelcomeScreen } from "@/components/shared/left-welcome-screen";
 import Link from "next/link";
 import { ErrorText } from "@/components/ui/error-text";
+import Image from "next/image";
 
 const RegisterPage = () => {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -302,6 +303,30 @@ const RegisterPage = () => {
               <ErrorText error={serverError} className="text-xs" />
             )}
           </form>
+
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border/40" />
+            </div>
+            <span className="relative bg-[#0E0E0E] px-2 text-[10px] font-mono uppercase text-muted-foreground tracking-wider">
+              or
+            </span>
+          </div>
+
+          <a
+            href={`${process.env.NEXT_PUBLIC_API_URL}/auth/google`}
+            className="inline-flex items-center justify-center w-full h-9 rounded-md border border-border/60 bg-background/40 hover:bg-zinc-900 text-xs font-medium text-foreground transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary mb-3"
+          >
+            <Image
+              src="/google.svg"
+              alt="Google"
+              width={16}
+              height={16}
+              priority
+              className="mr-2 select-none pointer-events-none w-4 h-4"
+            />
+            Continue with Google
+          </a>
 
           <div className="space-y-3 pt-1">
             <Button

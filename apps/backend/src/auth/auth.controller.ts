@@ -11,6 +11,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { GoogleAuthGuard } from './guards/google.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Res } from '@nestjs/common';
@@ -22,6 +23,14 @@ import type {
 
 interface RequestWithUser extends Request {
   user: { userId: string; email: string };
+}
+
+interface GoogleUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  username: string | null;
 }
 @Controller('auth')
 export class AuthController {
@@ -43,14 +52,14 @@ export class AuthController {
     res.cookie('refresh_token', refreshToken, {
       httpOnly: true,
       secure: true,
-      sameSite: 'none',
+      sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     res.cookie('session', 'true', {
       httpOnly: false,
       secure: true,
-      sameSite: 'none',
+      sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
     return { accessToken };
@@ -87,6 +96,39 @@ export class AuthController {
     }
 
     return { message: 'Logged out Successfully' };
+  }
+
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuth() {}
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuthCallback(
+    @Request() req: { user: GoogleUser },
+    @Res({ passthrough: true }) res: ExpressResponse,
+  ) {
+    const { accessToken, refreshToken } = await this.authService.generateTokens(
+      req.user,
+    );
+
+    res.cookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.cookie('session', 'true', {
+      httpOnly: false,
+      secure: true,
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.redirect(
+      `${process.env.FRONTEND_URL}/auth/callback?token=${accessToken}`,
+    );
   }
 
   @ApiBearerAuth()
