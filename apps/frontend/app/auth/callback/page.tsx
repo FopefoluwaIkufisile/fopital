@@ -20,10 +20,8 @@ export default function AuthCallback() {
   }, []);
 
   return (
-    <Suspense>
       <div className="flex items-center justify-center min-h-screen bg-[#0A0A0A]">
         <p className="text-white">Signing you in...</p>
       </div>
-    </Suspense>
   );
 }
