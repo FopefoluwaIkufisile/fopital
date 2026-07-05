@@ -90,6 +90,7 @@ function ImportTransactionForm({
           },
         );
         results.succeeded += response.data.succeeded;
+        results.rejected += response.data.rejected;
         setImportProgress(Math.round(((i + 1) / chunks.length) * 100));
       }
       setImportResult(results);

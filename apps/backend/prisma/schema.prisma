@@ -57,7 +57,9 @@ model Transaction {
   transactionType TransactionType
   category String?
   createdAt DateTime @default(now())
-  transactionHash String? @unique
+  transactionHash String? 
+
+  @@unique([accountId, transactionHash])
 }
 
 model Budget {

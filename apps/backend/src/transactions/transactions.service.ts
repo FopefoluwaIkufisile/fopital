@@ -114,7 +114,12 @@ export class TransactionsService {
         .digest('hex');
 
       const existing = await this.prisma.transaction.findUnique({
-        where: { transactionHash: hash },
+        where: {
+          accountId_transactionHash: {
+            accountId,
+            transactionHash: hash,
+          },
+        },
       });
 
       if (existing) {
