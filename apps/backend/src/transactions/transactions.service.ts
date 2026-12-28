@@ -96,9 +96,11 @@ export class TransactionsService {
       }
       geminiCategories = geminiResults;
     } catch {
-      geminiCategories = dto.transactions.map((t) =>
-        this.categorizeTransaction(t.description ?? '', t.transactionType),
-      );
+      geminiCategories = needsGemini
+        .map((t) => t.transaction)
+        .map((t) =>
+          this.categorizeTransaction(t.description ?? '', t.transactionType),
+        );
     }
 
     let succeeded = 0;
