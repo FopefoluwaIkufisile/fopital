@@ -2,6 +2,7 @@ import { PlaidService } from './plaid.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { PlaidApi } from 'plaid';
+import { PlaidTokenCipher } from './plaid-token.crypto';
 
 jest.mock('plaid', () => ({
   ...jest.requireActual('plaid'),
@@ -10,10 +11,14 @@ jest.mock('plaid', () => ({
 
 describe('PlaidService', () => {
   let service: PlaidService;
+  const key = Buffer.alloc(32, 1).toString('base64');
+  const cipher = new PlaidTokenCipher(key);
+  const rawToken = 'access-sandbox-test-token';
 
   const mockPlaid = {
     transactionsSync: jest.fn(),
     accountsBalanceGet: jest.fn(),
+    itemPublicTokenExchange: jest.fn(),
   };
 
   const tx = {
@@ -29,6 +34,7 @@ describe('PlaidService', () => {
   const mockPrisma = {
     account: {
       findFirst: jest.fn(),
+      create: jest.fn(),
     },
     $transaction: jest.fn(),
   };
@@ -40,7 +46,7 @@ describe('PlaidService', () => {
   const account = {
     id: 'account-1',
     userId: 'user-1',
-    plaidAccessToken: 'test-token',
+    plaidAccessToken: cipher.encrypt(rawToken),
     plaidAccountId: 'bank-1',
     plaidSyncCursor: 'old-cursor',
   };
@@ -72,6 +78,10 @@ describe('PlaidService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      PLAID_TOKEN_ENCRYPTION_KEY: key,
+    });
 
     jest
       .mocked(PlaidApi)
@@ -104,6 +114,34 @@ describe('PlaidService', () => {
     );
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should encrypt access tokens before saving linked accounts', async () => {
+    mockPlaid.itemPublicTokenExchange.mockResolvedValue({
+      data: { access_token: rawToken, item_id: 'item-1' },
+    });
+    mockPrisma.account.create.mockResolvedValue({ id: 'account-1' });
+
+    const result = await service.exchangeToken('user-1', 'public-test', [
+      { id: 'bank-1', name: 'Checking', mask: null, type: 'depository', subtype: 'checking' },
+    ]);
+
+    const stored = mockPrisma.account.create.mock.calls[0][0].data.plaidAccessToken;
+    expect(stored).not.toBe(rawToken);
+    expect(cipher.decrypt(stored)).toBe(rawToken);
+    expect(result.accountIds).toEqual(['account-1']);
+  });
+
+  it.each([rawToken, 'v1:invalid'])('should reject unusable stored tokens before calling Plaid', async (stored) => {
+    mockPrisma.account.findFirst.mockResolvedValue({ ...account, plaidAccessToken: stored });
+    await expect(service.syncTransactions('user-1', 'account-1')).rejects.toThrow('Bank connection token is unavailable');
+    expect(mockPlaid.transactionsSync).not.toHaveBeenCalled();
+    expect(mockPlaid.accountsBalanceGet).not.toHaveBeenCalled();
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
   it('should apply all pages and persist the final cursor', async () => {
     mockPlaid.transactionsSync
       .mockResolvedValueOnce(
@@ -126,10 +164,12 @@ describe('PlaidService', () => {
       2,
       expect.objectContaining({
         cursor: 'next-cursor',
+        access_token: rawToken,
         options: { account_id: 'bank-1' },
       }),
     );
 
+    expect(mockPlaid.accountsBalanceGet).toHaveBeenCalledWith({ access_token: rawToken });
     expect(tx.transaction.upsert).toHaveBeenCalledTimes(2);
 
     expect(tx.transaction.upsert).toHaveBeenCalledWith(
@@ -156,6 +196,7 @@ describe('PlaidService', () => {
 
     expect(tx.account.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
+        where: expect.objectContaining({ plaidAccessToken: account.plaidAccessToken }),
         data: {
           plaidSyncCursor: 'final-cursor',
           balance: 500,

@@ -15,10 +15,12 @@ import {
 } from 'plaid';
 import { TransactionsService } from '../transactions/transactions.service';
 import type { Transaction as PlaidTransaction } from 'plaid';
+import { PlaidTokenCipher } from './plaid-token.crypto';
 
 @Injectable()
 export class PlaidService {
   private plaidClient: PlaidApi;
+  private readonly tokenCipher = new PlaidTokenCipher();
   constructor(
     private readonly prisma: PrismaService,
     private readonly transaction: TransactionsService,
@@ -64,7 +66,7 @@ export class PlaidService {
       public_token: publicToken,
     });
 
-    const accessToken = exchangeResponse.data.access_token;
+    const encryptedAccessToken = this.tokenCipher.encrypt(exchangeResponse.data.access_token);
     const itemId = exchangeResponse.data.item_id;
 
     const createdAccounts: string[] = [];
@@ -74,7 +76,7 @@ export class PlaidService {
           userId,
           accountName: account.name,
           balance: 0,
-          plaidAccessToken: accessToken,
+          plaidAccessToken: encryptedAccessToken,
           plaidItemId: itemId,
           plaidAccountId: account.id,
         },
@@ -101,8 +103,15 @@ export class PlaidService {
       throw new UnauthorizedException('No linked bank account');
     }
 
+    let accessToken: string;
+    try {
+      accessToken = this.tokenCipher.decrypt(account.plaidAccessToken);
+    } catch {
+      throw new BadGatewayException('Bank connection token is unavailable');
+    }
+
     const updates = await this.fetchSyncUpdates(
-      account.plaidAccessToken,
+      accessToken,
       account.plaidAccountId,
       account.plaidSyncCursor,
     );
@@ -111,7 +120,7 @@ export class PlaidService {
 
     try {
       const response = await this.plaidClient.accountsBalanceGet({
-        access_token: account.plaidAccessToken,
+        access_token: accessToken,
       });
 
       balance =
