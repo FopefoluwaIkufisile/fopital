@@ -85,6 +85,26 @@ pnpm dev
 
 ---
 
+## Authentication maintenance
+
+Refresh tokens are stored as SHA-256 digests with a `sha256:` format prefix. The raw token stays in the HTTP-only refresh cookie; the server verifies its signature before looking up the digest. Existing plaintext sessions are no longer accepted by the upgraded backend, and affected users must sign in again. This change does not require a schema migration or a new environment variable.
+
+After the updated backend is deployed and a fresh login/refresh works, check the intended database for remaining legacy session rows. Do not print or copy token values:
+
+```sql
+SELECT COUNT(*) FROM "RefreshTokens" WHERE "token" NOT LIKE 'sha256:%';
+```
+
+With the old backend retired and authorization to invalidate legacy sessions, remove only those obsolete rows:
+
+```sql
+DELETE FROM "RefreshTokens" WHERE "token" NOT LIKE 'sha256:%';
+```
+
+This leaves new digest-backed sessions, users, accounts, and transactions intact. Do not run the cleanup against an unintended database. Previously stored plaintext values may still exist in historical backups; digest storage does not replace session rotation, signing-secret protection, or the wider authentication audit.
+
+---
+
 ## License
 
 Distributed under the MIT License. See LICENSE for more information.
