@@ -90,9 +90,3 @@ Start the development server:
 cd apps/frontend
 pnpm dev
 ```
-
----
-
-## License
-
-Distributed under the MIT License. See LICENSE for more information.
