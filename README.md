@@ -93,42 +93,6 @@ pnpm dev
 
 ---
 
-## Plaid token maintenance
-
-New Plaid access tokens are encrypted using AES-256-GCM before storage. The backend decrypts them only when sending a request to Plaid. The existing database column is unchanged; no Prisma schema migration is required.
-
-For an existing deployment, set the key on Railway before deploying the new backend. Once the upgraded backend is running and the old backend has stopped, migrate legacy tokens using the intended database and the same encryption key:
-
-```bash
-cd apps/backend
-pnpm prisma:generate
-pnpm plaid:encrypt-existing
-```
-
-The command validates previously encrypted values, replaces only unchanged legacy tokens, and prints counts rather than token values. It can be rerun; existing encrypted accounts are left alone. Legacy links cannot sync until migrated. Check the counts and try a Sandbox sync afterward. Do not point the command at an unintended database or change the key after encryption: losing the key means existing links must be reconnected. Historical database backups may still contain plaintext tokens.
-
----
-
-## Authentication maintenance
-
-Refresh tokens are stored as SHA-256 digests with a `sha256:` format prefix. The raw token stays in the HTTP-only refresh cookie; the server verifies its signature before looking up the digest. Existing plaintext sessions are no longer accepted by the upgraded backend, and affected users must sign in again. This change does not require a schema migration or a new environment variable.
-
-After the updated backend is deployed and a fresh login/refresh works, check the intended database for remaining legacy session rows. Do not print or copy token values:
-
-```sql
-SELECT COUNT(*) FROM "RefreshTokens" WHERE "token" NOT LIKE 'sha256:%';
-```
-
-With the old backend retired and authorization to invalidate legacy sessions, remove only those obsolete rows:
-
-```sql
-DELETE FROM "RefreshTokens" WHERE "token" NOT LIKE 'sha256:%';
-```
-
-This leaves new digest-backed sessions, users, accounts, and transactions intact. Do not run the cleanup against an unintended database. Previously stored plaintext values may still exist in historical backups; digest storage does not replace session rotation, signing-secret protection, or the wider authentication audit.
-
----
-
 ## License
 
 Distributed under the MIT License. See LICENSE for more information.
