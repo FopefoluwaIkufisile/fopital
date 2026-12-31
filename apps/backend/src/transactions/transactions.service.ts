@@ -81,27 +81,35 @@ export class TransactionsService {
 
     let geminiCategories: string[] = [];
 
-    try {
-      const GEMINI_BATCH_SIZE = 100;
+    const aiEnabled =
+      process.env.ENABLE_GEMINI_CATEGORIZATION === 'true' &&
+      dto.useAiCategorization === true;
 
-      const geminiResults: string[] = [];
-      for (let i = 0; i < needsGemini.length; i += GEMINI_BATCH_SIZE) {
-        const batch = needsGemini.slice(i, i + GEMINI_BATCH_SIZE);
-        const batchTransactions = batch.map((item) => item.transaction);
-        const batchCategories = await this.categorizeTransactionWithGemini(
-          userId,
-          accountId,
-          { transactions: batchTransactions },
+    if (aiEnabled) {
+      try {
+        const GEMINI_BATCH_SIZE = 100;
+        const geminiResults: string[] = [];
+
+        for (let i = 0; i < needsGemini.length; i += GEMINI_BATCH_SIZE) {
+          const batch = needsGemini.slice(i, i + GEMINI_BATCH_SIZE);
+          const batchTransactions = batch.map((item) => item.transaction);
+          const batchCategories = await this.categorizeTransactionWithGemini(
+            userId,
+            accountId,
+            { transactions: batchTransactions },
+          );
+          geminiResults.push(...batchCategories);
+        }
+
+        geminiCategories = geminiResults;
+      } catch {
+        geminiCategories = needsGemini.map(({ transaction }) =>
+          this.categorizeTransaction(
+            transaction.description ?? '',
+            transaction.transactionType,
+          ),
         );
-        geminiResults.push(...batchCategories);
       }
-      geminiCategories = geminiResults;
-    } catch {
-      geminiCategories = needsGemini
-        .map((t) => t.transaction)
-        .map((t) =>
-          this.categorizeTransaction(t.description ?? '', t.transactionType),
-        );
     }
 
     let succeeded = 0;
@@ -307,6 +315,10 @@ export class TransactionsService {
     accountId: string,
     dto: CategorizeTransactionGeminiDto,
   ) {
+    if (process.env.ENABLE_GEMINI_CATEGORIZATION !== 'true') {
+      throw new Error('Gemini categorization is disabled');
+    }
+
     const correctAccount = await this.prisma.account.findFirst({
       where: { userId, id: accountId },
     });

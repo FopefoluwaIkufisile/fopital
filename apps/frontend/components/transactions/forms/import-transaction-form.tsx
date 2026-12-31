@@ -43,6 +43,9 @@ function ImportTransactionForm({
     rejected: number;
   } | null>(null);
   const [importing, setImporting] = useState(false);
+  const [useAiCategorization, setUseAiCategorization] = useState(false);
+  const aiAvailable =
+    process.env.NEXT_PUBLIC_ENABLE_GEMINI_CATEGORIZATION === "true";
   const [parsedRows, setParsedRows] = useState<any[]>([]);
   const { isInitialized, accessToken } = useAuth();
 
@@ -87,6 +90,7 @@ function ImportTransactionForm({
           `accounts/${accountId}/transactions/bulk`,
           {
             transactions: chunks[i],
+            useAiCategorization: aiAvailable && useAiCategorization,
           },
         );
         results.succeeded += response.data.succeeded;
@@ -271,6 +275,23 @@ function ImportTransactionForm({
               {importResult.rejected} duplicates found and skipped
             </p>
           </>
+        )}
+        {aiAvailable && !importing && !importResult && (
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={useAiCategorization}
+              onChange={(e) => setUseAiCategorization(e.target.checked)}
+              className="mt-1 accent-[#8B1515]"
+            />
+            <div>
+              <p>Use AI categorization</p>
+              <p className="text-xs text-muted-foreground">
+                Sends transaction descriptions and types to Google Gemini.
+                Use synthetic demonstration data only.
+              </p>
+            </div>
+          </label>
         )}
         <Button
           type="button"

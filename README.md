@@ -1,6 +1,6 @@
 # Fopital
 
-Fopital is a full-stack personal finance application that helps track spending across multiple bank accounts. It handles messy multi-bank CSV files, connects directly to live bank data via Plaid, and uses AI to automatically categorize transactions based on past user corrections.
+Fopital is a full-stack personal finance application that helps track spending across multiple bank accounts. It handles messy multi-bank CSV files, connects directly to live bank data via Plaid, and categorizes transactions using keyword rules, past user corrections, and optional AI-assisted categorization for synthetic demonstration data.
 
 ## Tech Stack
 
@@ -15,7 +15,7 @@ Fopital is a full-stack personal finance application that helps track spending a
 
 - **Multi-Bank CSV Parser:** Automatically detects the bank format (RBC, Scotiabank, BMO, PC Financial, or Wealthsimple) when you drop in a CSV file and processes it cleanly.
 - **Plaid Sync:** Connects securely to real bank accounts to automatically pull in daily transactions.
-- **Smart AI Categorization:** Uses the Gemini API to categorize raw transactions. If you manually change a category, the app remembers that preference and applies it to similar transactions in future imports.
+- **Transaction Categorization:** Uses local keyword rules and saved user corrections by default. The optional Gemini integration is disabled unless enabled on the server and explicitly selected for an import; enable it only for synthetic demonstration data.
 - **Interactive Analytics:** A clean dashboard built with Recharts showing month-over-month category spending, trends, and income vs. expense breakdowns.
 - **Secure Auth:** JWT-based login system utilizing secure httpOnly refresh token cookies to prevent XSS attacks.
 
@@ -50,7 +50,7 @@ JWT_ACCESS_SECRET="your-access-token-secret"
 JWT_REFRESH_SECRET="your-refresh-token-secret"
 PLAID_CLIENT_ID="your_plaid_client_id"
 PLAID_SECRET="your_plaid_secret"
-GEMINI_API_KEY="your_gemini_api_key"
+ENABLE_GEMINI_CATEGORIZATION="false"
 GOOGLE_CLIENT_ID="your-google-client-id"
 GOOGLE_CLIENT_SECRET="your-google-client-secret"
 GOOGLE_CALLBACK_URL="http://localhost:3001/auth/google/callback"
@@ -72,7 +72,10 @@ Create a .env.local file in the root of the /frontend directory:
 
 ```bash
 NEXT_PUBLIC_API_URL="http://localhost:3001"
+NEXT_PUBLIC_ENABLE_GEMINI_CATEGORIZATION="false"
 ```
+
+For a local synthetic-data demo, set both Gemini categorization flags to `true` and configure `GEMINI_API_KEY` in the backend environment only. The import form then offers an unchecked opt-in. If selected, the transaction description and transaction type fields are sent to Google Gemini. Descriptions can themselves contain sensitive details. Do not use real financial statements with the demo integration. Review the [Gemini API terms](https://ai.google.dev/gemini-api/terms) and privacy requirements before enabling AI on real financial data.
 
 Start the development server:
 
