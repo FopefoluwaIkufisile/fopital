@@ -43,3 +43,8 @@ jobs:
 
       - name: Build application
         run: pnpm run build
+
+      - name: Verify backend script entry points
+        run: |
+          test -f apps/backend/dist/src/main.js
+          test -f apps/backend/dist/src/plaid/migrate-plaid-tokens.js
