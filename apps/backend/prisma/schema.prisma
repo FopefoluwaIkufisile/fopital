@@ -45,6 +45,7 @@ model Account {
   plaidAccessToken  String?
   plaidItemId       String?
   plaidAccountId    String?
+  plaidSyncCursor String?
 
 }
 
