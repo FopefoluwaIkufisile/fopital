@@ -53,14 +53,21 @@ export class AccountsService {
   async getAccount(userId: string, id: string) {
     const belongsToUser = await this.prisma.account.findFirst({
       where: { userId, id },
-      select: publicAccountSelect,
+      select: {
+        ...publicAccountSelect,
+        plaidAccessToken: true,
+        plaidAccountId: true,
+      },
     });
 
     if (!belongsToUser) {
       throw new UnauthorizedException('Not Allowed');
     }
 
-    return { account: belongsToUser };
+    const { plaidAccessToken, plaidAccountId, ...account } = belongsToUser;
+    return {
+      account: { ...account, isLinked: Boolean(plaidAccessToken && plaidAccountId) },
+    };
   }
 
   async updateAccount(userId: string, id: string, dto: UpdateAccountDto) {

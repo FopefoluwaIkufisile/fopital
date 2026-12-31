@@ -1,7 +1,8 @@
 "use client";
 
-import { getAccount } from "@/lib/api/accounts";
-import { useQuery } from "@tanstack/react-query";
+import { getAccount, syncAccount } from "@/lib/api/accounts";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
@@ -32,6 +33,13 @@ function AccountDetailsCard({ id }: { id: string }) {
   const [addTransactionOpen, setAddTransactionOpen] = useState(false);
   const [importTransactionOpen, setImportTransactionOpen] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const sync = useMutation({
+    mutationFn: () => syncAccount(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries();
+    },
+  });
   const { accessToken, isInitialized } = useAuth();
   const {
     data: accountData,
@@ -109,6 +117,27 @@ function AccountDetailsCard({ id }: { id: string }) {
               <p className="text-lg">${accountData?.balance}</p>
             </CardContent>
           </Card>
+          {accountData?.isLinked && (
+            <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+              <Button
+                className="bg-[#8B1515] cursor-pointer"
+                disabled={sync.isPending}
+                onClick={() => sync.mutate()}
+              >
+                {sync.isPending ? "Syncing transactions..." : "Sync transactions"}
+              </Button>
+              {sync.isSuccess && (
+                <p role="status" className="text-sm text-gray-300">
+                  Synced: {sync.data.added} added, {sync.data.modified} updated, {sync.data.removed} removed.
+                </p>
+              )}
+              {sync.isError && (
+                <p role="alert" className="text-sm text-red-400">
+                  Could not sync transactions. Please try again.
+                </p>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
