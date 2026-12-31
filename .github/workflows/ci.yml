@@ -1,0 +1,45 @@
+name: Fopital CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Regression tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      DIRECT_URL: postgresql://unused:unused@localhost:5432/unused
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter backend prisma:generate
+
+      - name: Run import regression tests
+        run: pnpm --filter backend test --runInBand transactions.service.spec.ts plaid.service.spec.ts
+
+      - name: Build application
+        run: pnpm run build
