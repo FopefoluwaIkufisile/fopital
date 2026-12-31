@@ -36,6 +36,7 @@ export const getAccount = async (id: string) => {
       balance: string;
       userId: string;
       createdAt: string;
+      isLinked: boolean;
     };
   }>(`/accounts/${id}`);
 
@@ -70,4 +71,14 @@ export const deleteAccount = async (id: string) => {
   const data = result.data;
 
   return data;
+};
+
+export const syncAccount = async (accountId: string) => {
+  const result = await api.post<{
+    added: number;
+    modified: number;
+    removed: number;
+  }>("/plaid/sync-transactions", { accountId });
+
+  return result.data;
 };
