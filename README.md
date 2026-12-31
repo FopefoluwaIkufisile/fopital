@@ -1,6 +1,6 @@
 # Fopital
 
-Fopital is a full-stack personal finance application that helps track spending across multiple bank accounts. It handles messy multi-bank CSV files, connects directly to live bank data via Plaid, and categorizes transactions using keyword rules, past user corrections, and optional AI-assisted categorization for synthetic demonstration data.
+Fopital is a full-stack personal finance application that helps track spending across multiple bank accounts. It handles messy multi-bank CSV files, supports linked-bank transaction synchronization in Plaid Sandbox, and categorizes transactions using keyword rules, past user corrections, and optional AI-assisted categorization for synthetic demonstration data.
 
 ## Tech Stack
 
@@ -14,10 +14,10 @@ Fopital is a full-stack personal finance application that helps track spending a
 ## Key Features
 
 - **Multi-Bank CSV Parser:** Automatically detects the bank format (RBC, Scotiabank, BMO, PC Financial, or Wealthsimple) when you drop in a CSV file and processes it cleanly.
-- **Plaid Sync:** Connects securely to real bank accounts to automatically pull in daily transactions.
+- **Plaid Sync:** Imports and updates linked-account transactions through Plaid Sandbox, including cursor-based pagination.
 - **Transaction Categorization:** Uses local keyword rules and saved user corrections by default. The optional Gemini integration is disabled unless enabled on the server and explicitly selected for an import; enable it only for synthetic demonstration data.
 - **Interactive Analytics:** A clean dashboard built with Recharts showing month-over-month category spending, trends, and income vs. expense breakdowns.
-- **Secure Auth:** JWT-based login system utilizing secure httpOnly refresh token cookies to prevent XSS attacks.
+- **Authentication:** JWT-based login with HTTP-only refresh cookies and hashed refresh-token storage.
 
 ---
 
@@ -25,8 +25,8 @@ Fopital is a full-stack personal finance application that helps track spending a
 
 This is a decoupled monorepo split into two main sections:
 
-- `/frontend`: The Next.js user interface and charts.
-- `/backend`: The NestJS REST API, database migrations, and external service integrations.
+- `apps/frontend`: The Next.js user interface and charts.
+- `apps/backend`: The NestJS REST API, database migrations, and external service integrations.
 
 ---
 
@@ -35,21 +35,24 @@ This is a decoupled monorepo split into two main sections:
 ### 1. Clone & Install
 
 ```bash
-git clone [https://github.com/FopefoluwaIkufisile/fopital.git](https://github.com/FopefoluwaIkufisile/fopital.git)
+git clone https://github.com/FopefoluwaIkufisile/fopital.git
 cd fopital
 pnpm install
 ```
 
 ### 2. Backend Configuration
 
-Create env file in root of /backend directory
+Create an `.env` file in `apps/backend`.
 
 ```bash
 DATABASE_URL="your-postgresql-connection-string"
+DIRECT_URL="your-direct-postgresql-connection-string"
+FRONTEND_URL="http://localhost:3000"
 JWT_ACCESS_SECRET="your-access-token-secret"
 JWT_REFRESH_SECRET="your-refresh-token-secret"
 PLAID_CLIENT_ID="your_plaid_client_id"
 PLAID_SECRET="your_plaid_secret"
+PLAID_TOKEN_ENCRYPTION_KEY="your-base64-encoded-32-byte-key"
 ENABLE_GEMINI_CATEGORIZATION="false"
 GOOGLE_CLIENT_ID="your-google-client-id"
 GOOGLE_CLIENT_SECRET="your-google-client-secret"
@@ -57,10 +60,14 @@ GOOGLE_CALLBACK_URL="http://localhost:3001/auth/google/callback"
 PLAID_ENV="sandbox"
 ```
 
-Run the Migrations and Start the server
+Generate the encryption key with `openssl rand -base64 32` and store it securely as the backend-only `PLAID_TOKEN_ENCRYPTION_KEY`. Use the same key for deployments that share a database. Never commit or expose it to the frontend.
+
+Run migrations against your development database and start the server:
 
 ```bash
-pnpm prisma migrate dev
+cd apps/backend
+pnpm prisma:generate
+pnpm prisma:migrate-dev
 pnpm start:dev
 ```
 
@@ -68,7 +75,7 @@ pnpm start:dev
 
 
 
-Create a .env.local file in the root of the /frontend directory:
+Create a `.env.local` file in `apps/frontend`:
 
 ```bash
 NEXT_PUBLIC_API_URL="http://localhost:3001"
@@ -80,8 +87,25 @@ For a local synthetic-data demo, set both Gemini categorization flags to `true` 
 Start the development server:
 
 ```bash
+cd apps/frontend
 pnpm dev
 ```
+
+---
+
+## Plaid token maintenance
+
+New Plaid access tokens are encrypted using AES-256-GCM before storage. The backend decrypts them only when sending a request to Plaid. The existing database column is unchanged; no Prisma schema migration is required.
+
+For an existing deployment, set the key on Railway before deploying the new backend. Once the upgraded backend is running and the old backend has stopped, migrate legacy tokens using the intended database and the same encryption key:
+
+```bash
+cd apps/backend
+pnpm prisma:generate
+pnpm plaid:encrypt-existing
+```
+
+The command validates previously encrypted values, replaces only unchanged legacy tokens, and prints counts rather than token values. It can be rerun; existing encrypted accounts are left alone. Legacy links cannot sync until migrated. Check the counts and try a Sandbox sync afterward. Do not point the command at an unintended database or change the key after encryption: losing the key means existing links must be reconnected. Historical database backups may still contain plaintext tokens.
 
 ---
 

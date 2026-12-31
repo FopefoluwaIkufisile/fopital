@@ -25,7 +25,8 @@
     "prisma:pull": "prisma db pull",
     "prisma:migrate-deploy": "prisma migrate deploy",
     "prisma:migrate-resolve": "prisma migrate resolve",
-    "prisma:push": "prisma db push"
+    "prisma:push": "prisma db push",
+    "plaid:encrypt-existing": "pnpm run build && node dist/plaid/migrate-plaid-tokens.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

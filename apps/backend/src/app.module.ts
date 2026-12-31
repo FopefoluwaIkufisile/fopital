@@ -32,6 +32,7 @@ import * as Joi from 'joi';
         FRONTEND_URL: Joi.string().required(),
         PLAID_CLIENT_ID: Joi.string().required(),
         PLAID_SECRET: Joi.string().required(),
+        PLAID_TOKEN_ENCRYPTION_KEY: Joi.string().required(),
         PLAID_ENV: Joi.string()
           .valid('sandbox', 'development', 'production')
           .default('sandbox'),
