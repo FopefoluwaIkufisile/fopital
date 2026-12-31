@@ -1,7 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionsService } from './transactions.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '../generated/prisma/client';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
+jest.mock('@google/generative-ai');
 describe('TransactionsService', () => {
   let service: TransactionsService;
   const mockPrisma = {
@@ -18,6 +21,7 @@ describe('TransactionsService', () => {
   };
 
   beforeEach(async () => {
+    jest.restoreAllMocks();
     jest.resetAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
@@ -117,4 +121,155 @@ describe('TransactionsService', () => {
       }),
     );
   });
+
+  it('should reject concurrent duplicate transactions without failing the import', async () => {
+    mockPrisma.account.findFirst.mockResolvedValue({
+      id: 'account-1',
+    });
+
+    mockPrisma.userCategoryCorrection.findMany.mockResolvedValue([]);
+
+    mockPrisma.transaction.findUnique.mockResolvedValue(null);
+
+    jest
+      .spyOn(service, 'categorizeTransactionWithGemini')
+      .mockResolvedValue(['Food', 'Groceries']);
+
+    mockPrisma.transaction.create
+      .mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: '7.0.0',
+        }),
+      )
+      .mockResolvedValueOnce({});
+
+    const result = await service.createBulkTransactions('user-1', 'account-1', {
+      transactions: [
+        {
+          description: 'Tim Hortons',
+          amount: 5,
+          transactionType: 'EXPENSE',
+        },
+        {
+          description: 'Sobeys',
+          amount: 45,
+          transactionType: 'EXPENSE',
+        },
+      ],
+    });
+
+    expect(result.succeeded).toBe(1);
+    expect(result.rejected).toBe(1);
+    expect(mockPrisma.transaction.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('should propagate unexpected database errors', async () => {
+    mockPrisma.account.findFirst.mockResolvedValue({
+      id: 'account-1',
+    });
+
+    mockPrisma.userCategoryCorrection.findMany.mockResolvedValue([]);
+
+    mockPrisma.transaction.findUnique.mockResolvedValue(null);
+
+    jest
+      .spyOn(service, 'categorizeTransactionWithGemini')
+      .mockResolvedValue(['Food']);
+
+    mockPrisma.transaction.create.mockRejectedValue(
+      new Error('Database unavailable'),
+    );
+
+    await expect(
+      service.createBulkTransactions('user-1', 'account-1', {
+        transactions: [
+          {
+            description: 'Tim Hortons',
+            amount: 5,
+            transactionType: 'EXPENSE',
+          },
+        ],
+      }),
+    ).rejects.toThrow('Database unavailable');
+  });
+
+  it.each([
+    ['invalid JSON', 'not json'],
+    ['invalid structure', '{"category":"Food"}'],
+    ['too few categories', '[]'],
+    ['too many categories', '["Food","Shopping"]'],
+  ])('should reject Gemini responses with %s', async (_, response) => {
+    mockPrisma.account.findFirst.mockResolvedValue({
+      id: 'account-1',
+    });
+
+    jest.mocked(GoogleGenerativeAI).mockImplementation(
+      () =>
+        ({
+          getGenerativeModel: jest.fn().mockReturnValue({
+            generateContent: jest.fn().mockResolvedValue({
+              response: {
+                text: () => response,
+              },
+            }),
+          }),
+        }) as unknown as GoogleGenerativeAI,
+    );
+
+    await expect(
+      service.categorizeTransactionWithGemini('user-1', 'account-1', {
+        transactions: [
+          {
+            description: 'Tim Hortons',
+            transactionType: 'EXPENSE',
+            amount: 5,
+          },
+        ],
+      }),
+    ).rejects.toThrow();
+  });
+
+  it.each([
+    ['Shopping', 'Shopping'],
+    ['InvalidCategory', 'Food'],
+    ['Salary', 'Food'],
+    [123, 'Food'],
+  ])(
+    'should handle Gemini category %s correctly',
+    async (category, expected) => {
+      mockPrisma.account.findFirst.mockResolvedValue({
+        id: 'account-1',
+      });
+
+      jest.mocked(GoogleGenerativeAI).mockImplementation(
+        () =>
+          ({
+            getGenerativeModel: jest.fn().mockReturnValue({
+              generateContent: jest.fn().mockResolvedValue({
+                response: {
+                  text: () => JSON.stringify([category]),
+                },
+              }),
+            }),
+          }) as unknown as GoogleGenerativeAI,
+      );
+
+      const result = await service.categorizeTransactionWithGemini(
+        'user-1',
+        'account-1',
+        {
+          transactions: [
+            {
+              description: 'Tim Hortons',
+              transactionType: 'EXPENSE',
+              amount: 6,
+            },
+          ],
+        },
+      );
+
+      expect(result).toEqual([expected]);
+    },
+  );
 });

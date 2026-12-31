@@ -1,5 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '../generated/prisma/client';
 import { CreateTransactionDto } from './dto/createtransaction.dto';
 import {
   incomeCategoryKeywords,
@@ -142,20 +143,33 @@ export class TransactionsService {
           transaction.transactionType,
         );
 
-      await this.prisma.transaction.create({
-        data: {
-          description: transaction.description,
-          transactionType: transaction.transactionType,
-          amount: transaction.amount,
-          category,
-          accountId,
-          ...(transaction.createdAt && {
-            createdAt: new Date(transaction.createdAt),
-          }),
-          transactionHash: hash,
-        },
-      });
-      succeeded++;
+      try {
+        await this.prisma.transaction.create({
+          data: {
+            description: transaction.description,
+            transactionType: transaction.transactionType,
+            amount: transaction.amount,
+            category,
+            accountId,
+            ...(transaction.createdAt && {
+              createdAt: new Date(transaction.createdAt),
+            }),
+            transactionHash: hash,
+          },
+        });
+
+        succeeded++;
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          rejected++;
+          continue;
+        }
+
+        throw error;
+      }
     }
 
     return { message: 'Bulk import complete', succeeded, rejected };
@@ -300,7 +314,13 @@ export class TransactionsService {
     if (!correctAccount) {
       throw new UnauthorizedException('Not Authorized');
     }
-    const expenseCategories = Object.keys(expenseCategoryKeywords);
+    const expenseCategories = [
+      ...Object.keys(expenseCategoryKeywords).filter(
+        (category) => category !== 'Income',
+      ),
+      'Transfer Sent',
+      'Uncategorized',
+    ];
     const incomeCategories = Object.keys(incomeCategoryKeywords);
 
     const transactions = dto.transactions
@@ -339,8 +359,46 @@ ${transactions}`;
     const result = await model.generateContent(prompt);
     const text = result.response.text();
     const clean = text.replace(/```json|```/g, '').trim();
-    const categories = JSON.parse(clean) as string[];
-    return categories;
+    const categories: unknown = JSON.parse(clean);
+
+    if (
+      !Array.isArray(categories) ||
+      categories.length !== dto.transactions.length
+    ) {
+      throw new Error('Invalid Gemini response structure');
+    }
+
+    const allowedExpenseCategories = new Set([
+      ...expenseCategories.filter((category) => category !== 'Income'),
+      'Transfer Sent',
+      'Uncategorized',
+    ]);
+
+    const allowedIncomeCategories = new Set([
+      ...incomeCategories,
+      'Freelance',
+      'Refund',
+      'Other Income',
+      'Uncategorized',
+    ]);
+
+    return categories.map((category, index) => {
+      const transaction = dto.transactions[index];
+
+      const allowedCategories =
+        transaction.transactionType === 'INCOME'
+          ? allowedIncomeCategories
+          : allowedExpenseCategories;
+
+      if (typeof category !== 'string' || !allowedCategories.has(category)) {
+        return this.categorizeTransaction(
+          transaction.description ?? '',
+          transaction.transactionType,
+        );
+      }
+
+      return category;
+    });
   }
 
   extractMerchantPattern(description: string): string {
