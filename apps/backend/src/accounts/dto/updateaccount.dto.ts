@@ -3,7 +3,7 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsPositive,
+  Min,
   IsString,
 } from 'class-validator';
 
@@ -18,6 +18,6 @@ export class UpdateAccountDto {
   @IsOptional()
   @IsNumber()
   @IsNotEmpty()
-  @IsPositive()
+  @Min(0)
   balance?: number;
 }

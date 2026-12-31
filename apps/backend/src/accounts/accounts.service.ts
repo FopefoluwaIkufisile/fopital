@@ -10,6 +10,13 @@ import { PrismaClientKnownRequestError } from '../generated/prisma/internal/pris
 import { CreateAccountDto } from './dto/createaccount.dto';
 import { UpdateAccountDto } from './dto/updateaccount.dto';
 
+const publicAccountSelect = {
+  id: true,
+  userId: true,
+  accountName: true,
+  balance: true,
+  createdAt: true,
+} as const;
 @Injectable()
 export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -37,14 +44,16 @@ export class AccountsService {
     const accounts = await this.prisma.account.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
+      select: publicAccountSelect,
     });
 
-    return { accounts: accounts };
+    return { accounts };
   }
 
   async getAccount(userId: string, id: string) {
     const belongsToUser = await this.prisma.account.findFirst({
       where: { userId, id },
+      select: publicAccountSelect,
     });
 
     if (!belongsToUser) {
@@ -64,11 +73,16 @@ export class AccountsService {
     }
 
     const updated = await this.prisma.account.update({
-      where: { id },
+      where: { id, userId },
       data: {
-        ...(dto.accountName && { accountName: dto.accountName }),
-        ...(dto.balance && { balance: dto.balance }),
+        ...(dto.accountName !== undefined && {
+          accountName: dto.accountName,
+        }),
+        ...(dto.balance !== undefined && {
+          balance: dto.balance,
+        }),
       },
+      select: publicAccountSelect,
     });
 
     return { message: 'Account Updated Successfully', account: updated };

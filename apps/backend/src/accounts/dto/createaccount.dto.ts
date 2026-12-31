@@ -3,8 +3,8 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
-  IsPositive,
   IsString,
+  Min,
 } from 'class-validator';
 
 export class CreateAccountDto {
@@ -17,6 +17,6 @@ export class CreateAccountDto {
   @IsOptional()
   @IsNumber()
   @IsNotEmpty()
-  @IsPositive()
+  @Min(0)
   balance?: number;
 }

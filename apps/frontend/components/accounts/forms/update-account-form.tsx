@@ -12,6 +12,7 @@ import { Controller, useForm } from "react-hook-form";
 import {
   updateAccountData,
   updateAccountSchema,
+  updateAccountInput,
 } from "@/lib/schemas/account.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -37,11 +38,11 @@ function UpdateAccountForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const form = useForm<updateAccountData>({
+  const form = useForm<updateAccountInput, unknown, updateAccountData>({
     resolver: zodResolver(updateAccountSchema),
     defaultValues: {
       accountName: data?.accountName ?? "",
-      balance: data?.balance ? parseFloat(data?.balance) : undefined,
+      balance: String(data?.balance ?? ""),
     },
     mode: "onChange",
   });
@@ -117,10 +118,7 @@ function UpdateAccountForm({
                     aria-invalid={fieldState.invalid}
                     placeholder="100"
                     className="h-10"
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      field.onChange(val === "" ? undefined : parseFloat(val));
-                    }}
+                    onChange={(e) => field.onChange(e.target.value)}
                   />
                 </div>
                 {fieldState.invalid && (
