@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { createHash, randomUUID } from 'node:crypto';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { GoogleRegisterDto } from './dto/register.google.dto';
@@ -87,30 +88,48 @@ export class AuthService {
     return this.generateTokens(userExists);
   }
 
+  private hashRefreshToken(token: string): string {
+    return `sha256:${createHash('sha256').update(token, 'utf8').digest('hex')}`;
+  }
+
   async refresh(token: string) {
+    let subject: string;
+
     try {
-      this.jwt.verify(token, {
+      const decoded = this.jwt.verify<{ sub?: unknown }>(token, {
         secret: process.env.JWT_REFRESH_SECRET,
       });
+
+      if (typeof decoded?.sub !== 'string' || !decoded.sub) {
+        throw new UnauthorizedException('Invalid Token');
+      }
+
+      subject = decoded.sub;
     } catch {
       throw new UnauthorizedException('Invalid Token');
     }
 
     const tokenExists = await this.prisma.refreshTokens.findUnique({
-      where: { token },
-      include: { user: true },
+      where: { token: this.hashRefreshToken(token) },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            username: true,
+            firstName: true,
+          },
+        },
+      },
     });
 
-    if (!tokenExists) {
-      throw new UnauthorizedException('Token Does not Exist');
-    }
-
-    if (tokenExists.revoked) {
-      throw new UnauthorizedException('Token Does not Exist');
-    }
-
-    if (tokenExists.expiresAt < new Date()) {
-      throw new UnauthorizedException('Token Does not Exist');
+    if (
+      !tokenExists ||
+      tokenExists.revoked ||
+      tokenExists.expiresAt <= new Date() ||
+      tokenExists.user.id !== subject
+    ) {
+      throw new UnauthorizedException('Invalid Token');
     }
 
     const payload = {
@@ -124,18 +143,14 @@ export class AuthService {
   }
 
   async logout(token: string) {
-    const tokenExists = await this.prisma.refreshTokens.findUnique({
-      where: { token },
-    });
-
-    if (!tokenExists) {
-      throw new UnauthorizedException('Not available');
-    }
-
-    await this.prisma.refreshTokens.update({
-      where: { token },
+    const result = await this.prisma.refreshTokens.updateMany({
+      where: { token: this.hashRefreshToken(token) },
       data: { revoked: true },
     });
+
+    if (result.count === 0) {
+      throw new UnauthorizedException('Not available');
+    }
 
     return { message: 'Logout Successful' };
   }
@@ -159,13 +174,18 @@ export class AuthService {
     const refreshToken = this.jwt.sign(payload, {
       secret: process.env.JWT_REFRESH_SECRET,
       expiresIn: '7d',
+      jwtid: randomUUID(),
     });
 
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
     await this.prisma.refreshTokens.create({
-      data: { userId: user.id, token: refreshToken, expiresAt },
+      data: {
+        userId: user.id,
+        token: this.hashRefreshToken(refreshToken),
+        expiresAt,
+      },
     });
 
     return { accessToken, refreshToken };

@@ -38,8 +38,8 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter backend prisma:generate
 
-      - name: Run import regression tests
-        run: pnpm --filter backend exec jest --runInBand transactions.service.spec.ts plaid.service.spec.ts
+      - name: Run backend regression tests
+        run: pnpm --filter backend exec jest --runInBand transactions.service.spec.ts plaid.service.spec.ts auth.service.spec.ts
 
       - name: Build application
         run: pnpm run build
