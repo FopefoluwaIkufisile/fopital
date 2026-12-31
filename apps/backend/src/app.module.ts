@@ -36,7 +36,12 @@ import * as Joi from 'joi';
           .valid('sandbox', 'development', 'production')
           .default('sandbox'),
         PORT: Joi.number().default(3001),
-        GEMINI_API_KEY: Joi.string().required(),
+        ENABLE_GEMINI_CATEGORIZATION: Joi.boolean().default(false),
+        GEMINI_API_KEY: Joi.string().when('ENABLE_GEMINI_CATEGORIZATION', {
+          is: true,
+          then: Joi.required(),
+          otherwise: Joi.optional(),
+        }),
       }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 20 }]),

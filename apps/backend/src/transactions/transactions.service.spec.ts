@@ -23,6 +23,10 @@ describe('TransactionsService', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
     jest.resetAllMocks();
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      ENABLE_GEMINI_CATEGORIZATION: 'true',
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -35,6 +39,10 @@ describe('TransactionsService', () => {
     }).compile();
 
     service = module.get<TransactionsService>(TransactionsService);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should be defined', () => {
@@ -71,6 +79,7 @@ describe('TransactionsService', () => {
       });
 
     const result = await service.createBulkTransactions('user-1', 'account-1', {
+      useAiCategorization: true,
       transactions: [
         {
           description: 'Netflix',
@@ -91,6 +100,7 @@ describe('TransactionsService', () => {
     });
 
     expect(result.succeeded).toBe(3);
+    expect(service.categorizeTransactionWithGemini).toHaveBeenCalledTimes(1);
 
     expect(mockPrisma.transaction.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -145,6 +155,7 @@ describe('TransactionsService', () => {
       .mockResolvedValueOnce({});
 
     const result = await service.createBulkTransactions('user-1', 'account-1', {
+      useAiCategorization: true,
       transactions: [
         {
           description: 'Tim Hortons',
@@ -183,6 +194,7 @@ describe('TransactionsService', () => {
 
     await expect(
       service.createBulkTransactions('user-1', 'account-1', {
+        useAiCategorization: true,
         transactions: [
           {
             description: 'Tim Hortons',
@@ -192,6 +204,121 @@ describe('TransactionsService', () => {
         ],
       }),
     ).rejects.toThrow('Database unavailable');
+  });
+
+  it.each([
+    { serverFlag: undefined, optIn: true },
+    { serverFlag: 'false', optIn: true },
+    { serverFlag: 'true', optIn: undefined },
+    { serverFlag: 'true', optIn: false },
+  ])(
+    'should use local categorization with server flag $serverFlag and opt-in $optIn',
+    async ({ serverFlag, optIn }) => {
+      if (serverFlag === undefined) {
+        delete process.env.ENABLE_GEMINI_CATEGORIZATION;
+      } else {
+        process.env.ENABLE_GEMINI_CATEGORIZATION = serverFlag;
+      }
+
+      mockPrisma.account.findFirst.mockResolvedValue({ id: 'account-1' });
+      mockPrisma.userCategoryCorrection.findMany.mockResolvedValue([
+        { merchantPattern: 'netflix', category: 'Entertainment' },
+      ]);
+      mockPrisma.transaction.findUnique.mockResolvedValue(null);
+      mockPrisma.transaction.create.mockResolvedValue({});
+
+      const geminiSpy = jest
+        .spyOn(service, 'categorizeTransactionWithGemini')
+        .mockResolvedValue(['Shopping']);
+
+      const result = await service.createBulkTransactions(
+        'user-1',
+        'account-1',
+        {
+          ...(optIn === undefined ? {} : { useAiCategorization: optIn }),
+          transactions: [
+            { description: 'Netflix', amount: 15, transactionType: 'EXPENSE' },
+            {
+              description: 'Tim Hortons',
+              amount: 5,
+              transactionType: 'EXPENSE',
+            },
+          ],
+        },
+      );
+
+      expect(geminiSpy).not.toHaveBeenCalled();
+      expect(GoogleGenerativeAI).not.toHaveBeenCalled();
+      expect(result.succeeded).toBe(2);
+      expect(mockPrisma.transaction.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            description: 'Netflix',
+            category: 'Entertainment',
+          }),
+        }),
+      );
+      expect(mockPrisma.transaction.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            description: 'Tim Hortons',
+            category: 'Food',
+          }),
+        }),
+      );
+    },
+  );
+
+  it('should use Gemini when the server enables it and the user opts in', async () => {
+    mockPrisma.account.findFirst.mockResolvedValue({ id: 'account-1' });
+    mockPrisma.userCategoryCorrection.findMany.mockResolvedValue([]);
+    mockPrisma.transaction.findUnique.mockResolvedValue(null);
+    mockPrisma.transaction.create.mockResolvedValue({});
+
+    const geminiSpy = jest
+      .spyOn(service, 'categorizeTransactionWithGemini')
+      .mockResolvedValue(['Shopping']);
+
+    const transactions = [
+      {
+        description: 'Sample merchant',
+        amount: 5,
+        transactionType: 'EXPENSE' as const,
+      },
+    ];
+
+    const result = await service.createBulkTransactions('user-1', 'account-1', {
+      useAiCategorization: true,
+      transactions,
+    });
+
+    expect(geminiSpy).toHaveBeenCalledWith('user-1', 'account-1', {
+      transactions,
+    });
+    expect(result.succeeded).toBe(1);
+    expect(mockPrisma.transaction.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ category: 'Shopping' }),
+      }),
+    );
+  });
+
+  it('should prevent direct Gemini calls when the server flag is disabled', async () => {
+    delete process.env.ENABLE_GEMINI_CATEGORIZATION;
+
+    await expect(
+      service.categorizeTransactionWithGemini('user-1', 'account-1', {
+        transactions: [
+          {
+            description: 'Sample merchant',
+            amount: 5,
+            transactionType: 'EXPENSE',
+          },
+        ],
+      }),
+    ).rejects.toThrow('Gemini categorization is disabled');
+
+    expect(GoogleGenerativeAI).not.toHaveBeenCalled();
   });
 
   it.each([
