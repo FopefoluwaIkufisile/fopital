@@ -17,13 +17,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { getAllAccounts } from "@/lib/api/accounts";
 import {
-  detectBankFormat,
-  normalizeFopital,
-  normalizeRBC,
-  normalizeScotia,
-  normalizePcFinancial,
-  normalizeBMO,
-  normalizeWealthsimple,
+  normalizeTransactions,
   NormalizedTransaction,
 } from "@/lib/helpers/bank-adapt";
 
@@ -46,7 +40,7 @@ function ImportTransactionForm({
   const [useAiCategorization, setUseAiCategorization] = useState(false);
   const aiAvailable =
     process.env.NEXT_PUBLIC_ENABLE_GEMINI_CATEGORIZATION === "true";
-  const [parsedRows, setParsedRows] = useState<any[]>([]);
+  const [normalizedRows, setNormalizedRows] = useState<NormalizedTransaction[]>([]);
   const { isInitialized, accessToken } = useAuth();
 
   const { data: accountData } = useQuery({
@@ -64,23 +58,6 @@ function ImportTransactionForm({
   const onSubmit = async () => {
     try {
       setImporting(true);
-      const format = detectBankFormat(Object.keys(parsedRows[0] ?? {}));
-
-      const normalizedRows = parsedRows
-        .map((row) =>
-          format === "RBC"
-            ? normalizeRBC(row)
-            : format === "SCOTIA"
-              ? normalizeScotia(row)
-              : format === "PCFINANCIAL"
-                ? normalizePcFinancial(row)
-                : format === "BMO"
-                  ? normalizeBMO(row)
-                  : format === "WS"
-                    ? normalizeWealthsimple(row)
-                    : normalizeFopital(row),
-        )
-        .filter((row): row is NormalizedTransaction => row !== null);
       const accountId = id ?? selectedAccountId;
       const chunks = chunkArray(normalizedRows, 200);
 
@@ -154,6 +131,8 @@ function ImportTransactionForm({
               const file = e.target.files?.[0];
               if (!file) return;
 
+              setServerError(null);
+              setNormalizedRows([]);
               const reader = new FileReader();
               reader.onload = (event) => {
                 let csvText = event.target?.result as string;
@@ -183,22 +162,43 @@ function ImportTransactionForm({
                     .filter((line) => !line.includes("As of"))
                     .join("\n");
                 }
-                const result = Papa.parse(csvText, {
-                  header: true,
-                  skipEmptyLines: true,
-                  delimiter: "",
-                });
-                setParsedRows(result.data as any[]);
+                try {
+                  const result = Papa.parse<Record<string, string>>(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    delimiter: "",
+                  });
+
+                  if (result.errors.length > 0) {
+                    throw new Error("Invalid CSV file");
+                  }
+
+                  const rows = normalizeTransactions(
+                    result.data,
+                    result.meta.fields ?? [],
+                  );
+
+                  if (rows.length === 0) {
+                    throw new Error("No transactions found");
+                  }
+
+                  setNormalizedRows(rows);
+                } catch (error) {
+                  setServerError(
+                    error instanceof Error ? error.message : "Invalid CSV file",
+                  );
+                }
               };
+              reader.onerror = () => setServerError("Could not read CSV file");
               reader.readAsText(file);
             }}
           />
         )}
-        {!importing && !importResult && parsedRows.length > 0 && (
+        {!importing && !importResult && normalizedRows.length > 0 && (
           <div className="max-h-60 overflow-auto border border-[#1A1A1A] rounded">
             <h1 className="ml-2 text-md mb-2">Preview</h1>
             <p className="text-sm text-gray-400">
-              {parsedRows.length} transactions found
+              {normalizedRows.length} transactions found
             </p>
             <table className="w-full text-sm min-w-125">
               <thead>
@@ -211,27 +211,7 @@ function ImportTransactionForm({
                 </tr>
               </thead>
               <tbody>
-                {parsedRows.map((row, i) => {
-                  const format = detectBankFormat(
-                    Object.keys(parsedRows[0] ?? {}),
-                  );
-                  const normalized =
-                    format === "RBC"
-                      ? normalizeRBC(row)
-                      : format === "SCOTIA"
-                        ? normalizeScotia(row)
-                        : format === "PCFINANCIAL"
-                          ? normalizePcFinancial(row)
-                          : format === "BMO"
-                            ? normalizeBMO(row)
-                            : format === "WS"
-                              ? normalizeWealthsimple(row)
-                              : normalizeFopital(row);
-
-                  if (!normalized) {
-                    return null;
-                  }
-
+                {normalizedRows.map((normalized, i) => {
                   return (
                     <tr key={i} className="border-b border-[#1A1A1A]">
                       <td className="p-2">{normalized.description}</td>
@@ -296,7 +276,7 @@ function ImportTransactionForm({
         <Button
           type="button"
           onClick={onSubmit}
-          disabled={!!importResult || importing || parsedRows.length === 0}
+          disabled={!!importResult || importing || normalizedRows.length === 0}
           className="w-full cursor-pointer hover:bg-[#8B1515] h-10"
         >
           {importing ? "Importing..." : "Import Transactions"}
